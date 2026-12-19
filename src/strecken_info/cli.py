@@ -1,28 +1,187 @@
-import argparse
-import sys
+"""Kommandozeilenoberfläche für strecken-info."""
 
-from . import __version__
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Any, Callable
+
+from . import __version__, commands
+from .errors import ToolError, UsageError
+from .filters import normalize_region, normalize_schwere
+
+
+class ToolArgumentParser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        raise UsageError(message, "Aufruf mit --help prüfen und gültige Werte verwenden.")
+
+
+def _positive_int(option: str) -> Callable[[str], int]:
+    def parse(value: str) -> int:
+        try:
+            number = int(value)
+        except (TypeError, ValueError):
+            raise argparse.ArgumentTypeError(
+                f"{option} muss eine positive Ganzzahl sein (z. B. 10)."
+            )
+        if number <= 0:
+            raise argparse.ArgumentTypeError(
+                f"{option} muss eine positive Ganzzahl sein (erlaubt: > 0)."
+            )
+        return number
+
+    return parse
+
+
+def _region(value: str) -> str:
+    try:
+        return normalize_region(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+
+
+def _schwere(value: str) -> str:
+    try:
+        return normalize_schwere(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+
+
+def _add_json_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help=argparse.SUPPRESS,
+    )
+
+
+def _add_common_filter_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--region",
+        type=_region,
+        metavar="REGION",
+        help="Regionalbereich: mitte, nord, ost, sued, suedost, suedwest, west",
+    )
+    parser.add_argument(
+        "--strecke",
+        type=_positive_int("--strecke"),
+        metavar="NR",
+        help="Streckennummer, z. B. 2800",
+    )
+    parser.add_argument(
+        "--schwere",
+        type=_schwere,
+        metavar="SCHWERE",
+        help="Schweregrad: leicht, mittel, schwer",
+    )
+    parser.add_argument(
+        "--stunden",
+        type=_positive_int("--stunden"),
+        default=24,
+        metavar="N",
+        help="Vorschau in Stunden (Standard: 24)",
+    )
+    parser.add_argument(
+        "--limit",
+        type=_positive_int("--limit"),
+        default=20,
+        metavar="N",
+        help="Maximale Trefferzahl (Standard: 20)",
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = ToolArgumentParser(
         prog="strecken-info",
-        description="DB-InfraGO-Infrastruktur-Lage von strecken-info.de im Terminal.",
+        description=(
+            "DB-InfraGO-Infrastruktur-Lage von strecken-info.de im Terminal: "
+            "Störungen, Baustellen, Totalsperrungen und Streckenruhen (read-only)."
+        ),
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Ausgabe als JSON (auch nach dem Unterkommando möglich)",
     )
     parser.add_argument(
         "--version",
         action="version",
         version=f"strecken-info {__version__}",
     )
+
+    subparsers = parser.add_subparsers(dest="command")
+
+    stoerungen = subparsers.add_parser(
+        "stoerungen",
+        help="Aktuelle Störungen anzeigen",
+        description="Aktuelle Störungen suchen und filtern.",
+    )
+    stoerungen.add_argument(
+        "suche",
+        nargs="?",
+        metavar="SUCHE",
+        help="Bahnhof/Ort, Ursache, Text oder Streckennummer",
+    )
+    _add_common_filter_options(stoerungen)
+    _add_json_option(stoerungen)
+    stoerungen.set_defaults(handler=commands.cmd_stoerungen)
+
     return parser
 
 
-def main(argv=None) -> int:
+def _render_error(error: ToolError, json_requested: bool) -> int:
+    if json_requested or not sys.stdout.isatty():
+        payload = {"fehler": error.message, "naechster_schritt": error.next_step}
+        print(json.dumps(payload, ensure_ascii=False), file=sys.stderr)
+    else:
+        print(
+            f"Fehler: {error.message}\nNächster Schritt: {error.next_step}",
+            file=sys.stderr,
+        )
+    return error.exit_code
+
+
+def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    explicit_json = "--json" in argv
     parser = build_parser()
-    parser.parse_args(argv)
-    parser.print_help()
-    return 0
+    try:
+        try:
+            args = parser.parse_args(argv)
+        except UsageError as exc:
+            return _render_error(exc, explicit_json or not sys.stdout.isatty())
+        json_requested = bool(getattr(args, "json", False)) or explicit_json
+        if not getattr(args, "command", None):
+            parser.print_help()
+            return 0
+        handler = getattr(args, "handler", None)
+        if handler is None:
+            parser.print_help()
+            return 0
+        result = handler(args)
+        return int(result or 0)
+    except ToolError as exc:
+        return _render_error(exc, explicit_json or not sys.stdout.isatty())
+    except KeyboardInterrupt:
+        print("Abgebrochen.", file=sys.stderr)
+        return 130
+    except EOFError:
+        print(
+            "Eingabe abgebrochen.\nNächster Schritt: Befehl erneut starten oder --help aufrufen.",
+            file=sys.stderr,
+        )
+        return 2
+    except BrokenPipeError:
+        return 0
+    except Exception as exc:  # noqa: BLE001 - nie Traceback im Terminal
+        error = ToolError(
+            f"Unerwarteter Fehler: {exc}",
+            "Erneut versuchen; bleibt es dabei, --help oder die Eingaben prüfen.",
+        )
+        return _render_error(error, explicit_json or not sys.stdout.isatty())
 
 
 if __name__ == "__main__":

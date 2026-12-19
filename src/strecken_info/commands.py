@@ -1,0 +1,192 @@
+"""Unterkommandos und Text-/JSON-Ausgabe."""
+
+from __future__ import annotations
+
+import json
+import sys
+from typing import Any
+
+from .client import Client
+from .errors import ContentError, UsageError
+from .filters import (
+    build_filter,
+    enrich,
+    matches_region,
+    matches_schwere,
+    matches_search,
+    matches_strecke,
+    matches_totalsperrung,
+    normalize_region,
+)
+from .store import load_config
+
+
+def json_mode(args: Any) -> bool:
+    return bool(getattr(args, "json", False)) or not sys.stdout.isatty()
+
+
+def emit_json(data: Any) -> None:
+    print(json.dumps(data, ensure_ascii=False, indent=2))
+
+
+def _unique(values: list[Any]) -> list[Any]:
+    result: list[Any] = []
+    for value in values:
+        if value not in result:
+            result.append(value)
+    return result
+
+
+def _short_text(text: str, limit: int = 220) -> str:
+    collapsed = " ".join(part.strip() for part in text.splitlines() if part.strip())
+    if len(collapsed) > limit:
+        return collapsed[: limit - 1].rstrip() + "…"
+    return collapsed
+
+
+def _section_pairs(entry: dict[str, Any]) -> list[tuple[str, str, Any]]:
+    pairs: list[tuple[str, str, Any]] = []
+    for abschnitt in entry.get("abschnitte") or []:
+        if not isinstance(abschnitt, dict):
+            continue
+        von = abschnitt.get("von") if isinstance(abschnitt.get("von"), dict) else {}
+        bis = abschnitt.get("bis") if isinstance(abschnitt.get("bis"), dict) else {}
+        pairs.append(
+            (
+                str(von.get("langname") or von.get("ril100") or "?"),
+                str(bis.get("langname") or bis.get("ril100") or "?"),
+                abschnitt.get("streckennummer"),
+            )
+        )
+    return pairs
+
+
+def format_stoerung_block(entry: dict[str, Any]) -> list[str]:
+    ident = entry.get("key") or entry.get("id") or "?"
+    schwere = str(entry.get("gleisEinschraenkung") or entry.get("schwere") or "")
+    cause = str(entry.get("cause") or "")
+    subcause = str(entry.get("subcause") or "")
+    head = f"{ident}  {schwere}  {cause}".rstrip()
+    if subcause:
+        head += f" / {subcause}"
+    lines = [head]
+    text = str(entry.get("text") or "")
+    if text.strip():
+        lines.append(f"  {_short_text(text)}")
+    for von, bis, strecke in _unique(_section_pairs(entry)):
+        line = f"  Abschnitt: {von} – {bis}"
+        if strecke is not None:
+            line += f" (Strecke {strecke})"
+        lines.append(line)
+    orte: list[str] = []
+    for stelle in entry.get("betriebsstellen") or []:
+        if isinstance(stelle, dict):
+            name = stelle.get("langname") or stelle.get("ril100")
+            if name:
+                orte.append(str(name))
+    if orte:
+        lines.append("  Orte: " + ", ".join(_unique(orte)))
+    zeitraum = entry.get("zeitraum") if isinstance(entry.get("zeitraum"), dict) else {}
+    beginn = zeitraum.get("beginn")
+    ende = zeitraum.get("ende")
+    if beginn or ende:
+        lines.append(f"  Zeitraum: {beginn or '?'} – {ende or '?'}")
+    return lines
+
+
+def format_stoerungen_text(treffer: list[dict[str, Any]]) -> str:
+    lines = [f"{len(treffer)} Störungen"]
+    for entry in treffer:
+        lines.append("")
+        lines.extend(format_stoerung_block(entry))
+    return "\n".join(lines)
+
+
+def resolve_query_defaults(args: Any) -> tuple[str | None, int | None, str | None]:
+    config = load_config()
+    region = getattr(args, "region", None)
+    if region is None and config.get("region"):
+        try:
+            region = normalize_region(config["region"])
+        except ValueError:
+            region = None
+    strecke = getattr(args, "strecke", None)
+    if strecke is None and config.get("strecke") is not None:
+        try:
+            candidate = int(config["strecke"])
+        except (TypeError, ValueError):
+            candidate = 0
+        if candidate > 0:
+            strecke = candidate
+    suche = getattr(args, "suche", None)
+    if not suche and config.get("ort"):
+        suche = config["ort"]
+    return region, strecke, suche
+
+
+def collect_entries(
+    client: Client,
+    art: str,
+    *,
+    suche: str | None = None,
+    region: str | None = None,
+    strecke: int | None = None,
+    schwere: str | None = None,
+    stunden: int = 24,
+    limit: int | None = 20,
+    nur_totalsperrung: bool = False,
+) -> list[dict[str, Any]]:
+    kind = "stoerungen" if art == "stoerung" else "baustellen"
+    filter_obj = build_filter(
+        region=region,
+        strecke=strecke,
+        stunden=stunden,
+        nur_totalsperrung=nur_totalsperrung,
+    )
+    treffer: list[dict[str, Any]] = []
+    for entry in client.iter_entries(kind, filter_obj):
+        if art == "stoerung":
+            if not matches_region(entry, art, region):
+                continue
+            if not matches_strecke(entry, art, strecke):
+                continue
+            if not matches_schwere(entry, schwere):
+                continue
+            if not matches_search(entry, art, suche):
+                continue
+        else:
+            if nur_totalsperrung and not matches_totalsperrung(entry):
+                continue
+            if not matches_region(entry, art, region):
+                continue
+            if not matches_strecke(entry, art, strecke):
+                continue
+            if not matches_schwere(entry, schwere):
+                continue
+            if not matches_search(entry, art, suche):
+                continue
+        treffer.append(enrich(entry, art))
+        if limit is not None and len(treffer) >= limit:
+            break
+    return treffer
+
+
+def cmd_stoerungen(args: Any) -> int:
+    region, strecke, suche = resolve_query_defaults(args)
+    client = Client()
+    treffer = collect_entries(
+        client,
+        "stoerung",
+        suche=suche,
+        region=region,
+        strecke=strecke,
+        schwere=args.schwere,
+        stunden=args.stunden,
+        limit=args.limit,
+    )
+    data = {"typ": "stoerungen", "anzahl": len(treffer), "treffer": treffer}
+    if json_mode(args):
+        emit_json(data)
+    else:
+        print(format_stoerungen_text(treffer))
+    return 0
