@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "strecken-info-cli"
+version = "0.1.0"
+description = "DB-InfraGO-Infrastruktur-Lage von strecken-info.de im Terminal"
+requires-python = ">=3.10"
+authors = [{ name = "smlfg" }]
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+strecken-info = "strecken_info.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
