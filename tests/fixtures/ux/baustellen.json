@@ -1,0 +1,578 @@
+[
+  {
+    "streckennummern": [
+      4711
+    ],
+    "richtung": "GEGEN_KILOMETRIERUNG",
+    "regionen": [
+      "SUEDWEST"
+    ],
+    "baustellenID": "72720.1",
+    "wirkung": "SONSTIGES",
+    "gleisEinschraenkung": "LEICHT",
+    "arbeiten": "Arbeiten an LST-Anlagen",
+    "zeitraum": {
+      "beginn": "2026-12-17T00:00:00",
+      "ende": "2027-12-11T23:59:00"
+    },
+    "gueltigkeiten": [
+      {
+        "vonDatum": "2026-12-17",
+        "bisDatum": "2027-12-11",
+        "wochentage": [
+          "MONTAG",
+          "DIENSTAG",
+          "MITTWOCH",
+          "DONNERSTAG",
+          "FREITAG",
+          "SAMSTAG",
+          "SONNTAG"
+        ],
+        "vonUhrzeit": "00:00:00",
+        "bisUhrzeit": "23:59:00"
+      }
+    ],
+    "langnameVon": "Stuttgart-Bad Cannstatt",
+    "langnameBis": "Stuttgart-Bad Cannstatt",
+    "ril100Von": "TSC",
+    "ril100Bis": "TSC",
+    "koordinaten": {
+      "von": {
+        "x": 1026718.8403167425,
+        "y": 6241024.773270915
+      },
+      "bis": {
+        "x": 1026718.8403167425,
+        "y": 6241024.773270915
+      }
+    }
+  },
+  {
+    "streckennummern": [
+      4711
+    ],
+    "richtung": "GEGEN_KILOMETRIERUNG",
+    "regionen": [
+      "SUEDWEST"
+    ],
+    "baustellenID": "72720.2",
+    "wirkung": "SONSTIGES",
+    "gleisEinschraenkung": "LEICHT",
+    "arbeiten": "Arbeiten an LST-Anlagen",
+    "zeitraum": {
+      "beginn": "2026-12-17T00:00:00",
+      "ende": "2027-12-11T23:59:00"
+    },
+    "gueltigkeiten": [
+      {
+        "vonDatum": "2026-12-17",
+        "bisDatum": "2027-12-11",
+        "wochentage": [
+          "MONTAG",
+          "DIENSTAG",
+          "MITTWOCH",
+          "DONNERSTAG",
+          "FREITAG",
+          "SAMSTAG",
+          "SONNTAG"
+        ],
+        "vonUhrzeit": "00:00:00",
+        "bisUhrzeit": "23:59:00"
+      }
+    ],
+    "langnameVon": "Stuttgart-Bad Cannstatt",
+    "langnameBis": "Stuttgart-Bad Cannstatt",
+    "ril100Von": "TSC",
+    "ril100Bis": "TSC",
+    "koordinaten": {
+      "von": {
+        "x": 1026718.8403167425,
+        "y": 6241024.773270915
+      },
+      "bis": {
+        "x": 1026718.8403167425,
+        "y": 6241024.773270915
+      }
+    }
+  },
+  {
+    "streckennummern": [
+      2800
+    ],
+    "richtung": "MIT_KILOMETRIERUNG",
+    "regionen": [
+      "WEST"
+    ],
+    "baustellenID": "73744.1",
+    "wirkung": "GGL_MIT_ZS_8",
+    "gleisEinschraenkung": "LEICHT",
+    "arbeiten": "Brückenprüfung",
+    "zeitraum": {
+      "beginn": "2026-12-19T23:30:00",
+      "ende": "2026-12-20T02:30:00"
+    },
+    "gueltigkeiten": [
+      {
+        "vonDatum": "2026-12-19",
+        "bisDatum": "2026-12-20",
+        "wochentage": [
+          "MONTAG",
+          "DIENSTAG",
+          "MITTWOCH",
+          "DONNERSTAG",
+          "FREITAG",
+          "SAMSTAG",
+          "SONNTAG"
+        ],
+        "vonUhrzeit": "23:30:00",
+        "bisUhrzeit": "02:30:00"
+      }
+    ],
+    "langnameVon": "Hagen-Halden",
+    "langnameBis": "Hohenlimburg",
+    "ril100Von": "EHGH",
+    "ril100Bis": "EHOG",
+    "koordinaten": {
+      "von": {
+        "x": 837147.3589666131,
+        "y": 6689019.089734087
+      },
+      "bis": {
+        "x": 842882.0887224908,
+        "y": 6683232.1014523385
+      }
+    }
+  },
+  {
+    "streckennummern": [
+      2800
+    ],
+    "richtung": "MIT_KILOMETRIERUNG",
+    "regionen": [
+      "WEST"
+    ],
+    "baustellenID": "73744.2",
+    "wirkung": "FAHRZEITVERLAENGERUNG",
+    "gleisEinschraenkung": "LEICHT",
+    "arbeiten": "Brückenprüfung",
+    "zeitraum": {
+      "beginn": "2026-12-19T23:30:00",
+      "ende": "2026-12-20T02:30:00"
+    },
+    "gueltigkeiten": [
+      {
+        "vonDatum": "2026-12-19",
+        "bisDatum": "2026-12-20",
+        "wochentage": [
+          "MONTAG",
+          "DIENSTAG",
+          "MITTWOCH",
+          "DONNERSTAG",
+          "FREITAG",
+          "SAMSTAG",
+          "SONNTAG"
+        ],
+        "vonUhrzeit": "23:30:00",
+        "bisUhrzeit": "02:30:00"
+      }
+    ],
+    "langnameVon": "Hagen-Halden",
+    "langnameBis": "Hohenlimburg",
+    "ril100Von": "EHGH",
+    "ril100Bis": "EHOG",
+    "koordinaten": {
+      "von": {
+        "x": 837147.3589666131,
+        "y": 6689019.089734087
+      },
+      "bis": {
+        "x": 842882.0887224908,
+        "y": 6683232.1014523385
+      }
+    }
+  },
+  {
+    "streckennummern": [
+      2800
+    ],
+    "richtung": "MIT_KILOMETRIERUNG",
+    "regionen": [
+      "WEST"
+    ],
+    "baustellenID": "73744.3",
+    "wirkung": "GGL_MIT_ZS_8",
+    "gleisEinschraenkung": "LEICHT",
+    "arbeiten": "Brückenprüfung",
+    "zeitraum": {
+      "beginn": "2026-12-20T02:00:00",
+      "ende": "2026-12-20T05:00:00"
+    },
+    "gueltigkeiten": [
+      {
+        "vonDatum": "2026-12-20",
+        "bisDatum": "2026-12-20",
+        "wochentage": [
+          "MONTAG",
+          "DIENSTAG",
+          "MITTWOCH",
+          "DONNERSTAG",
+          "FREITAG",
+          "SAMSTAG",
+          "SONNTAG"
+        ],
+        "vonUhrzeit": "02:00:00",
+        "bisUhrzeit": "05:00:00"
+      }
+    ],
+    "langnameVon": "Hagen-Halden",
+    "langnameBis": "Hohenlimburg",
+    "ril100Von": "EHGH",
+    "ril100Bis": "EHOG",
+    "koordinaten": {
+      "von": {
+        "x": 837147.3589666131,
+        "y": 6689019.089734087
+      },
+      "bis": {
+        "x": 842882.0887224908,
+        "y": 6683232.1014523385
+      }
+    }
+  },
+  {
+    "streckennummern": [
+      2800
+    ],
+    "richtung": "MIT_KILOMETRIERUNG",
+    "regionen": [
+      "WEST"
+    ],
+    "baustellenID": "73744.4",
+    "wirkung": "FAHRZEITVERLAENGERUNG",
+    "gleisEinschraenkung": "LEICHT",
+    "arbeiten": "Brückenprüfung",
+    "zeitraum": {
+      "beginn": "2026-12-20T02:00:00",
+      "ende": "2026-12-20T05:00:00"
+    },
+    "gueltigkeiten": [
+      {
+        "vonDatum": "2026-12-20",
+        "bisDatum": "2026-12-20",
+        "wochentage": [
+          "MONTAG",
+          "DIENSTAG",
+          "MITTWOCH",
+          "DONNERSTAG",
+          "FREITAG",
+          "SAMSTAG",
+          "SONNTAG"
+        ],
+        "vonUhrzeit": "02:00:00",
+        "bisUhrzeit": "05:00:00"
+      }
+    ],
+    "langnameVon": "Hagen-Halden",
+    "langnameBis": "Hohenlimburg",
+    "ril100Von": "EHGH",
+    "ril100Bis": "EHOG",
+    "koordinaten": {
+      "von": {
+        "x": 837147.3589666131,
+        "y": 6689019.089734087
+      },
+      "bis": {
+        "x": 842882.0887224908,
+        "y": 6683232.1014523385
+      }
+    }
+  },
+  {
+    "streckennummern": [
+      4000
+    ],
+    "richtung": "BEIDE",
+    "regionen": [
+      "SUEDWEST"
+    ],
+    "baustellenID": "41EF8.1",
+    "wirkung": "TOTALSPERRUNG",
+    "gleisEinschraenkung": "SCHWER",
+    "arbeiten": "Oberleitungsarbeiten",
+    "zeitraum": {
+      "beginn": "2026-12-17T00:00:00",
+      "ende": "2027-12-11T23:59:00"
+    },
+    "gueltigkeiten": [
+      {
+        "vonDatum": "2026-12-17",
+        "bisDatum": "2027-12-11",
+        "wochentage": [
+          "MONTAG",
+          "DIENSTAG",
+          "MITTWOCH",
+          "DONNERSTAG",
+          "FREITAG",
+          "SAMSTAG",
+          "SONNTAG"
+        ],
+        "vonUhrzeit": "00:00:00",
+        "bisUhrzeit": "23:59:00"
+      }
+    ],
+    "langnameVon": "Albbruck",
+    "langnameBis": "Waldshut",
+    "ril100Von": "RAL",
+    "ril100Bis": "RWU",
+    "koordinaten": {
+      "von": {
+        "x": 905258.7532194344,
+        "y": 6039300.292520201
+      },
+      "bis": {
+        "x": 914994.107091958,
+        "y": 6044065.961183769
+      }
+    }
+  },
+  {
+    "streckennummern": [
+      4000
+    ],
+    "richtung": "BEIDE",
+    "regionen": [
+      "SUEDWEST"
+    ],
+    "baustellenID": "41EF8.11",
+    "wirkung": "TOTALSPERRUNG",
+    "gleisEinschraenkung": "SCHWER",
+    "arbeiten": "Oberleitungsarbeiten",
+    "zeitraum": {
+      "beginn": "2026-12-17T00:00:00",
+      "ende": "2027-12-11T23:59:00"
+    },
+    "gueltigkeiten": [
+      {
+        "vonDatum": "2026-12-17",
+        "bisDatum": "2027-12-11",
+        "wochentage": [
+          "MONTAG",
+          "DIENSTAG",
+          "MITTWOCH",
+          "DONNERSTAG",
+          "FREITAG",
+          "SAMSTAG",
+          "SONNTAG"
+        ],
+        "vonUhrzeit": "00:00:00",
+        "bisUhrzeit": "23:59:00"
+      }
+    ],
+    "langnameVon": "Lauchringen",
+    "langnameBis": "Erzingen (Baden)",
+    "ril100Von": "RLAU",
+    "ril100Bis": "RERZ",
+    "koordinaten": {
+      "von": {
+        "x": 926424.60954641,
+        "y": 6045361.490087965
+      },
+      "bis": {
+        "x": 938502.6439200925,
+        "y": 6050506.967519175
+      }
+    }
+  },
+  {
+    "streckennummern": [
+      1100
+    ],
+    "richtung": "BEIDE",
+    "regionen": [
+      "NORD"
+    ],
+    "baustellenID": "3B54F.1",
+    "wirkung": "TOTALSPERRUNG",
+    "gleisEinschraenkung": "SCHWER",
+    "arbeiten": "sonstige Arbeiten",
+    "zeitraum": {
+      "beginn": "2026-12-17T00:00:00",
+      "ende": "2027-12-11T23:59:00"
+    },
+    "gueltigkeiten": [
+      {
+        "vonDatum": "2026-12-17",
+        "bisDatum": "2027-12-11",
+        "wochentage": [
+          "MONTAG",
+          "DIENSTAG",
+          "MITTWOCH",
+          "DONNERSTAG",
+          "FREITAG",
+          "SAMSTAG",
+          "SONNTAG"
+        ],
+        "vonUhrzeit": "00:00:00",
+        "bisUhrzeit": "23:59:00"
+      }
+    ],
+    "langnameVon": "Puttgarden",
+    "langnameBis": "Neustadt (Holst) Gbf",
+    "ril100Von": "APU",
+    "ril100Bis": "ANN",
+    "koordinaten": {
+      "von": {
+        "x": 1249846.9095964045,
+        "y": 7265582.951959903
+      },
+      "bis": {
+        "x": 1201674.3817712604,
+        "y": 7188289.316612725
+      }
+    }
+  },
+  {
+    "streckennummern": [
+      1103
+    ],
+    "richtung": "BEIDE",
+    "regionen": [
+      "NORD"
+    ],
+    "baustellenID": "3B54F.2",
+    "wirkung": "TOTALSPERRUNG",
+    "gleisEinschraenkung": "SCHWER",
+    "arbeiten": "sonstige Arbeiten",
+    "zeitraum": {
+      "beginn": "2026-12-17T00:00:00",
+      "ende": "2027-12-11T23:59:00"
+    },
+    "gueltigkeiten": [
+      {
+        "vonDatum": "2026-12-17",
+        "bisDatum": "2027-12-11",
+        "wochentage": [
+          "MONTAG",
+          "DIENSTAG",
+          "MITTWOCH",
+          "DONNERSTAG",
+          "FREITAG",
+          "SAMSTAG",
+          "SONNTAG"
+        ],
+        "vonUhrzeit": "00:00:00",
+        "bisUhrzeit": "23:59:00"
+      }
+    ],
+    "langnameVon": "Burg (Fehmarn) West",
+    "langnameBis": "Fehmarn-Burg",
+    "ril100Von": "ABUW",
+    "ril100Bis": "ABUF",
+    "koordinaten": {
+      "von": {
+        "x": 1244552.849844698,
+        "y": 7255660.368716435
+      },
+      "bis": {
+        "x": 1245556.2415668855,
+        "y": 7254591.569983536
+      }
+    }
+  },
+  {
+    "streckennummern": [
+      5556
+    ],
+    "richtung": "GEGEN_KILOMETRIERUNG",
+    "regionen": [
+      "SUED"
+    ],
+    "baustellenID": "42085.1",
+    "wirkung": "ABWEICHUNG_VOM_FPL",
+    "gleisEinschraenkung": "LEICHT",
+    "arbeiten": "Kabelarbeiten",
+    "zeitraum": {
+      "beginn": "2026-12-13T00:00:00",
+      "ende": "2027-12-11T23:59:00"
+    },
+    "gueltigkeiten": [
+      {
+        "vonDatum": "2026-12-13",
+        "bisDatum": "2027-12-11",
+        "wochentage": [
+          "MONTAG",
+          "DIENSTAG",
+          "MITTWOCH",
+          "DONNERSTAG",
+          "FREITAG",
+          "SAMSTAG",
+          "SONNTAG"
+        ],
+        "vonUhrzeit": "00:00:00",
+        "bisUhrzeit": "23:59:00"
+      }
+    ],
+    "langnameVon": "München Flughafen West",
+    "langnameBis": "Hallbergmoos",
+    "ril100Von": "MFHW",
+    "ril100Bis": "MHMO",
+    "koordinaten": {
+      "von": {
+        "x": 1307437.6932829,
+        "y": 6165383.886111766
+      },
+      "bis": {
+        "x": 1304033.2628183805,
+        "y": 6158453.639527888
+      }
+    }
+  },
+  {
+    "streckennummern": [
+      5902
+    ],
+    "richtung": "GEGEN_KILOMETRIERUNG",
+    "regionen": [
+      "SUED"
+    ],
+    "baustellenID": "39192.1",
+    "wirkung": "ABWEICHUNG_VOM_FPL",
+    "gleisEinschraenkung": "LEICHT",
+    "arbeiten": "sonstige Arbeiten",
+    "zeitraum": {
+      "beginn": "2026-12-17T00:00:00",
+      "ende": "2027-12-11T23:59:00"
+    },
+    "gueltigkeiten": [
+      {
+        "vonDatum": "2026-12-17",
+        "bisDatum": "2027-12-11",
+        "wochentage": [
+          "MONTAG",
+          "DIENSTAG",
+          "MITTWOCH",
+          "DONNERSTAG",
+          "FREITAG",
+          "SAMSTAG",
+          "SONNTAG"
+        ],
+        "vonUhrzeit": "00:00:00",
+        "bisUhrzeit": "23:59:00"
+      }
+    ],
+    "langnameVon": "Nürnberg Hbf",
+    "langnameBis": "Nürnberg Hbf",
+    "ril100Von": "NN",
+    "ril100Bis": "NN",
+    "koordinaten": {
+      "von": {
+        "x": 1233696.1107327067,
+        "y": 6350708.127537146
+      },
+      "bis": {
+        "x": 1233696.1107327067,
+        "y": 6350708.127537146
+      }
+    }
+  }
+]

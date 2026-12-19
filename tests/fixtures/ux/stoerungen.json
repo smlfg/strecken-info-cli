@@ -1,0 +1,612 @@
+[
+  {
+    "key": "BZI_35991",
+    "cause": "Sonstige Unregelmäßigkeit",
+    "subcause": "",
+    "text": "Verlängerung der Bauarbeiten",
+    "wirkungenMitVerkehrsarten": [
+      {
+        "wirkung": "AUSFALL",
+        "verkehrsarten": [
+          "SPNV",
+          "SGV"
+        ]
+      }
+    ],
+    "gleisEinschraenkung": "SCHWER",
+    "zeitraum": {
+      "beginn": "2026-12-14T00:00:48",
+      "ende": "2027-02-14T04:00:00"
+    },
+    "tageszeit": "Tagesbeginn",
+    "betriebsstellen": [],
+    "leidisIncidents": [
+      {
+        "key": 1132,
+        "date": "2026-12-14"
+      }
+    ],
+    "abschnitte": [
+      {
+        "von": {
+          "ril100": "TAU",
+          "langname": "Aulendorf"
+        },
+        "bis": {
+          "ril100": "TKG",
+          "langname": "Kißlegg"
+        },
+        "streckennummer": 4550
+      },
+      {
+        "von": {
+          "ril100": "TKG",
+          "langname": "Kißlegg"
+        },
+        "bis": {
+          "ril100": "TAU",
+          "langname": "Aulendorf"
+        },
+        "streckennummer": 4550
+      }
+    ],
+    "regionen": [],
+    "koordinaten": [],
+    "sammelmeldung": false,
+    "regionalbereiche": [
+      "SUEDWEST",
+      "SUED"
+    ],
+    "geschlossen": false,
+    "referenzZeitpunktFuerAblauf": "2026-12-19T09:49:00.177065512",
+    "abgelaufen": false
+  },
+  {
+    "key": "BZI_36065",
+    "cause": "Störung an Signalanlagen",
+    "subcause": "Rotausleuchtung",
+    "text": "Zugfahrten im GWB und abweichend im Bf.RGN/RMZ.\n\nFortsetzung der Entstörung am 21.12.26 ab ca. 08:00 Uhr.",
+    "wirkungenMitVerkehrsarten": [
+      {
+        "wirkung": "ABWEICHUNG_VOM_FPL",
+        "verkehrsarten": [
+          "SPFV",
+          "SPNV",
+          "SGV"
+        ]
+      }
+    ],
+    "gleisEinschraenkung": "LEICHT",
+    "zeitraum": {
+      "beginn": "2026-12-18T14:30:21",
+      "ende": "2026-12-20T18:00:00"
+    },
+    "tageszeit": "Nachmittags",
+    "betriebsstellen": [
+      {
+        "ril100": "RMZ",
+        "langname": "Philippsburg Molzau"
+      },
+      {
+        "ril100": "RMZ",
+        "langname": "Philippsburg Molzau"
+      }
+    ],
+    "leidisIncidents": [
+      {
+        "key": 871,
+        "date": "2026-12-18"
+      }
+    ],
+    "abschnitte": [
+      {
+        "von": {
+          "ril100": "RWG",
+          "langname": "Waghäusel"
+        },
+        "bis": {
+          "ril100": "RGN",
+          "langname": "Graben-Neudorf"
+        },
+        "streckennummer": 4020
+      },
+      {
+        "von": {
+          "ril100": "RGN",
+          "langname": "Graben-Neudorf"
+        },
+        "bis": {
+          "ril100": "RSAB",
+          "langname": "Waghäusel Saalbach"
+        },
+        "streckennummer": 4082
+      }
+    ],
+    "regionen": [],
+    "koordinaten": [
+      {
+        "x": 946072.8407320787,
+        "y": 6309873.528764255
+      },
+      {
+        "x": 946054.0909787372,
+        "y": 6309876.523666038
+      }
+    ],
+    "sammelmeldung": false,
+    "regionalbereiche": [
+      "SUEDWEST"
+    ],
+    "geschlossen": false,
+    "referenzZeitpunktFuerAblauf": "2026-12-19T09:49:00.177065512",
+    "abgelaufen": false
+  },
+  {
+    "key": "BZI_36067",
+    "cause": "Störung an Signalanlagen",
+    "subcause": "Sonstige Störung an Signalanlagen",
+    "text": "RpZ eingeführt, Fachkraft vor Ort.  \nStand 23.00 Uhr: Arbeiten unterbrochen, Fortsetzung am Samstag früh.",
+    "wirkungenMitVerkehrsarten": [
+      {
+        "wirkung": "FAHRZEITVERLAENGERUNG",
+        "verkehrsarten": [
+          "SPFV",
+          "SPNV",
+          "SGV"
+        ]
+      }
+    ],
+    "gleisEinschraenkung": "LEICHT",
+    "zeitraum": {
+      "beginn": "2026-12-18T21:38:34",
+      "ende": "2026-12-19T10:00:59"
+    },
+    "tageszeit": null,
+    "betriebsstellen": [
+      {
+        "ril100": "MNM",
+        "langname": "Neu-Ulm"
+      },
+      {
+        "ril100": "MNM",
+        "langname": "Neu-Ulm"
+      },
+      {
+        "ril100": "MNM",
+        "langname": "Neu-Ulm"
+      }
+    ],
+    "leidisIncidents": [
+      {
+        "key": 936,
+        "date": "2026-12-18"
+      }
+    ],
+    "abschnitte": [
+      {
+        "von": {
+          "ril100": "MNM",
+          "langname": "Neu-Ulm"
+        },
+        "bis": {
+          "ril100": "MNSG",
+          "langname": "Nersingen"
+        },
+        "streckennummer": 5302
+      }
+    ],
+    "regionen": [],
+    "koordinaten": [
+      {
+        "x": 1113839.0537356953,
+        "y": 6172554.328155166
+      },
+      {
+        "x": 1115816.9251817337,
+        "y": 6172909.147457932
+      }
+    ],
+    "sammelmeldung": false,
+    "regionalbereiche": [
+      "SUEDWEST"
+    ],
+    "geschlossen": false,
+    "referenzZeitpunktFuerAblauf": "2026-12-19T09:49:00.177065512",
+    "abgelaufen": false
+  },
+  {
+    "key": "BZI_36070",
+    "cause": "Störung an Signalanlagen",
+    "subcause": "Stellwerkstörung",
+    "text": "Kommandostörung. Keine Bedienhandlung in Heidelberg Altstadt möglich\nTechniker seit 03.10 Uhr im Einsatz",
+    "wirkungenMitVerkehrsarten": [
+      {
+        "wirkung": "ZURUECKHALTEN_VON_ZUEGEN",
+        "verkehrsarten": [
+          "SPFV",
+          "SPNV",
+          "SGV"
+        ]
+      }
+    ],
+    "gleisEinschraenkung": "SCHWER",
+    "zeitraum": {
+      "beginn": "2026-12-19T02:50:21",
+      "ende": "2026-12-19T04:48:52"
+    },
+    "tageszeit": null,
+    "betriebsstellen": [
+      {
+        "ril100": "RHKA",
+        "langname": "Heidelberg-Altstadt"
+      },
+      {
+        "ril100": "RHKA",
+        "langname": "Heidelberg-Altstadt"
+      }
+    ],
+    "leidisIncidents": [
+      {
+        "key": 95,
+        "date": "2026-12-19"
+      }
+    ],
+    "abschnitte": [
+      {
+        "von": {
+          "ril100": "RH",
+          "langname": "Heidelberg Hbf"
+        },
+        "bis": {
+          "ril100": "RHKA",
+          "langname": "Heidelberg-Altstadt"
+        },
+        "streckennummer": 4100
+      },
+      {
+        "von": {
+          "ril100": "RHKA",
+          "langname": "Heidelberg-Altstadt"
+        },
+        "bis": {
+          "ril100": "RH",
+          "langname": "Heidelberg Hbf"
+        },
+        "streckennummer": 4100
+      }
+    ],
+    "regionen": [],
+    "koordinaten": [
+      {
+        "x": 970831.4319674482,
+        "y": 6345630.856134731
+      },
+      {
+        "x": 971186.9855527497,
+        "y": 6345863.418634713
+      }
+    ],
+    "sammelmeldung": false,
+    "regionalbereiche": [
+      "SUEDWEST"
+    ],
+    "geschlossen": true,
+    "referenzZeitpunktFuerAblauf": "2026-12-19T09:49:00.177065512",
+    "abgelaufen": true
+  },
+  {
+    "key": "BZI_36074",
+    "cause": "Gefährliches Ereignis",
+    "subcause": "Personenunfall",
+    "text": "Personenunfall zwischen Freudenstadt Hbf und Schopfloch.\nStrecke gesperrt.\nRettungskette aufgerufen.",
+    "wirkungenMitVerkehrsarten": [
+      {
+        "wirkung": "TEILAUSFALL",
+        "verkehrsarten": [
+          "SPNV"
+        ]
+      }
+    ],
+    "gleisEinschraenkung": "SCHWER",
+    "zeitraum": {
+      "beginn": "2026-12-19T06:15:29",
+      "ende": "2026-12-19T08:56:58"
+    },
+    "tageszeit": null,
+    "betriebsstellen": [],
+    "leidisIncidents": [
+      {
+        "key": 197,
+        "date": "2026-12-19"
+      }
+    ],
+    "abschnitte": [
+      {
+        "von": {
+          "ril100": "TFS",
+          "langname": "Freudenstadt Hbf"
+        },
+        "bis": {
+          "ril100": "TSPF",
+          "langname": "Schopfloch (b Freudenstadt)"
+        },
+        "streckennummer": 4880
+      },
+      {
+        "von": {
+          "ril100": "TSPF",
+          "langname": "Schopfloch (b Freudenstadt)"
+        },
+        "bis": {
+          "ril100": "TFS",
+          "langname": "Freudenstadt Hbf"
+        },
+        "streckennummer": 4880
+      }
+    ],
+    "regionen": [],
+    "koordinaten": [],
+    "sammelmeldung": false,
+    "regionalbereiche": [
+      "SUEDWEST"
+    ],
+    "geschlossen": true,
+    "referenzZeitpunktFuerAblauf": "2026-12-19T09:49:00.177065512",
+    "abgelaufen": true
+  },
+  {
+    "key": "BZI_15178",
+    "cause": "Störung am Fahrweg",
+    "subcause": "Brückenbeschädigung",
+    "text": "Aufgrund von Schäden an der EÜ Lenne müssen folgende Restriktionen für Schwerwagen- und Ganzzugverkehre auf der Strecke 2800 in km 62,003 (EÜ Lenne) ausgesprochen werden.\n\n\n2800-1 (Finnentrop – Lennestadt-Grevenbrück)\nKm 62,003 (EÜ Lenne)\nEFP – EGVB\n61,900 – 62,100\nCS01 – CS13: Fahrverbot\nDS01 – DS12:  Fahrverbot\nG706 (22,5 t):  Fahrverbot\nG901 (22,5 t):  Fahrverbot\n\n2800-2 (Lennestadt-Grevenbrück – Finnentrop)\nKm 62,003 (EÜ Lenne)\nEGVB – EFP\n62,100 – 61,900\nCS01 – CS13: 20 km/h\nDS01 – DS07: 20 km/h\nDS08:                10 km/h\nDS09 – DS12:  Fahrverbot\nG706 (22,5 t):  20 km/h\nG901 (22,5 t):  20 km/h\n\nStand 30.11.25: Aktuell keine Prognose möglich\nStand 31.12.25: Aktuell keine Prognose möglich\nStand 31.01.26: Aktuell keine Prognose möglich\nStand 24.02.26: Aktuell keine Prognose möglich\nStand 24.03.26: Aktuell keine Prognose möglich\nStand 24.04.26: Aktuell keine Prognose möglich\nStand 28.04.26: technisch ist keine Instandsetzung möglich, die die\nAufhebung der La sowie das Schwerwagenverbot zulässt. Geplant sind\nInstandsetzungen der Brückenbalken im Juli 2026 zur Vermeidung weiterer\nSchadbilder. Ein Neubau des Bauwerkes ist für 2032 geplant.",
+    "wirkungenMitVerkehrsarten": [
+      {
+        "wirkung": "ZURUECKHALTEN_VON_ZUEGEN",
+        "verkehrsarten": [
+          "SGV"
+        ]
+      }
+    ],
+    "gleisEinschraenkung": "SCHWER",
+    "zeitraum": {
+      "beginn": "2025-07-23T15:41:48",
+      "ende": "2027-12-11T23:59:59"
+    },
+    "tageszeit": "Tagesende",
+    "betriebsstellen": [],
+    "leidisIncidents": [
+      {
+        "key": 812,
+        "date": "2025-07-23"
+      },
+      {
+        "key": 635,
+        "date": "2025-08-01"
+      },
+      {
+        "key": 326,
+        "date": "2025-09-01"
+      },
+      {
+        "key": 244,
+        "date": "2025-10-01"
+      },
+      {
+        "key": 266,
+        "date": "2025-11-01"
+      },
+      {
+        "key": 83,
+        "date": "2025-12-14"
+      },
+      {
+        "key": 238,
+        "date": "2026-02-01"
+      },
+      {
+        "key": 171,
+        "date": "2026-03-01"
+      },
+      {
+        "key": 107,
+        "date": "2026-04-01"
+      },
+      {
+        "key": 70,
+        "date": "2026-05-01"
+      },
+      {
+        "key": 156,
+        "date": "2026-06-01"
+      },
+      {
+        "key": 82,
+        "date": "2026-07-01"
+      },
+      {
+        "key": 56,
+        "date": "2026-08-01"
+      },
+      {
+        "key": 54,
+        "date": "2026-09-01"
+      },
+      {
+        "key": 52,
+        "date": "2026-10-01"
+      },
+      {
+        "key": 375,
+        "date": "2026-11-01"
+      },
+      {
+        "key": 114,
+        "date": "2026-12-13"
+      }
+    ],
+    "abschnitte": [
+      {
+        "von": {
+          "ril100": "EGVB",
+          "langname": "Lennestadt-Grevenbrück"
+        },
+        "bis": {
+          "ril100": "EFP",
+          "langname": "Finnentrop"
+        },
+        "streckennummer": 2800
+      },
+      {
+        "von": {
+          "ril100": "EFP",
+          "langname": "Finnentrop"
+        },
+        "bis": {
+          "ril100": "EGVB",
+          "langname": "Lennestadt-Grevenbrück"
+        },
+        "streckennummer": 2800
+      }
+    ],
+    "regionen": [],
+    "koordinaten": [],
+    "sammelmeldung": false,
+    "regionalbereiche": [
+      "WEST"
+    ],
+    "geschlossen": false,
+    "referenzZeitpunktFuerAblauf": "2026-12-19T09:49:00.177065512",
+    "abgelaufen": false
+  },
+  {
+    "key": "BZI_35853",
+    "cause": "Unregelmäßigkeiten Bau",
+    "subcause": "",
+    "text": "Wegen erhöhtem Aufwand bei der Sanierung EÜ \"Olpebach\" nur Gleis EWSE-EA verfügbar. In diesem Gleis in beiden Richtungen La 20 km/h von km 75,9 bis km 75,8 ",
+    "wirkungenMitVerkehrsarten": [
+      {
+        "wirkung": "GGL_MIT_ZS_6",
+        "verkehrsarten": [
+          "SPFV",
+          "SPNV",
+          "SGV"
+        ]
+      }
+    ],
+    "gleisEinschraenkung": "LEICHT",
+    "zeitraum": {
+      "beginn": "2026-12-13T00:00:43",
+      "ende": "2027-01-31T23:59:59"
+    },
+    "tageszeit": null,
+    "betriebsstellen": [],
+    "leidisIncidents": [
+      {
+        "key": 648,
+        "date": "2026-12-13"
+      }
+    ],
+    "abschnitte": [
+      {
+        "von": {
+          "ril100": "EA",
+          "langname": "Lennestadt-Altenhundem"
+        },
+        "bis": {
+          "ril100": "EWSE",
+          "langname": "Kirchhundem Welschen Ennest"
+        },
+        "streckennummer": 2800
+      },
+      {
+        "von": {
+          "ril100": "EWSE",
+          "langname": "Kirchhundem Welschen Ennest"
+        },
+        "bis": {
+          "ril100": "EA",
+          "langname": "Lennestadt-Altenhundem"
+        },
+        "streckennummer": 2800
+      }
+    ],
+    "regionen": [],
+    "koordinaten": [],
+    "sammelmeldung": false,
+    "regionalbereiche": [
+      "WEST"
+    ],
+    "geschlossen": false,
+    "referenzZeitpunktFuerAblauf": "2026-12-19T09:49:00.177065512",
+    "abgelaufen": false
+  },
+  {
+    "key": "BZI_33008",
+    "cause": "Störung am Fahrweg",
+    "subcause": "Hindernis im/am Gleis",
+    "text": "Dachsbau unter dem Gleisbett.",
+    "wirkungenMitVerkehrsarten": [
+      {
+        "wirkung": "AUSFALL",
+        "verkehrsarten": [
+          "SPNV"
+        ]
+      },
+      {
+        "wirkung": "UMLEITUNG",
+        "verkehrsarten": [
+          "SGV"
+        ]
+      }
+    ],
+    "gleisEinschraenkung": "SCHWER",
+    "zeitraum": {
+      "beginn": "2026-10-03T15:40:06",
+      "ende": "2026-12-31T14:00:00"
+    },
+    "tageszeit": "Mittags",
+    "betriebsstellen": [
+      {
+        "ril100": "EARE",
+        "langname": "Ardey"
+      },
+      {
+        "ril100": "EFRM",
+        "langname": "Frömern"
+      },
+      {
+        "ril100": "EIPU",
+        "langname": "Unna Industriepark"
+      },
+      {
+        "ril100": "EVWU",
+        "langname": "Unna VEW"
+      }
+    ],
+    "leidisIncidents": [
+      {
+        "key": 2852,
+        "date": "2026-10-01"
+      }
+    ],
+    "abschnitte": [],
+    "regionen": [],
+    "koordinaten": [
+      {
+        "x": 860191.342160431,
+        "y": 6706887.0560870785
+      },
+      {
+        "x": 859651.7289104181,
+        "y": 6716453.654137133
+      }
+    ],
+    "sammelmeldung": false,
+    "regionalbereiche": [
+      "WEST"
+    ],
+    "geschlossen": false,
+    "referenzZeitpunktFuerAblauf": "2026-12-19T09:49:00.177065512",
+    "abgelaufen": false
+  }
+]
