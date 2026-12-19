@@ -191,6 +191,14 @@ def build_parser() -> argparse.ArgumentParser:
     _add_json_option(detail)
     detail.set_defaults(handler=commands.cmd_detail)
 
+    status = subparsers.add_parser(
+        "status",
+        help="Datenstand und aktive Anzahl anzeigen",
+        description="Revision, Datenstände und Anzahl aktiver Störungen/Baustellen.",
+    )
+    _add_json_option(status)
+    status.set_defaults(handler=commands.cmd_status)
+
     return parser
 
 

@@ -411,3 +411,38 @@ def cmd_detail(args: Any) -> int:
     else:
         print(format_detail_text(entry, art, args.kennung))
     return 0
+
+
+def format_status_text(data: dict[str, Any]) -> str:
+    return "\n".join(
+        [
+            f"Revision: {data.get('revision')}",
+            f"Störungen-Datenstand: {data.get('stoerungenDatenstand') or '-'}",
+            f"Baustellen-Datenstand: {data.get('baustellenDatenstand') or '-'}",
+            f"Bauplanung bis: {data.get('endeBauplanung') or '-'}",
+            f"Aktive Störungen: {data.get('aktiveStoerungen')}",
+            f"Aktive Baustellen: {data.get('aktiveBaustellen')}",
+        ]
+    )
+
+
+def cmd_status(args: Any) -> int:
+    client = Client()
+    meta = client.get_metadata()
+    filter_obj = build_filter()
+    aktive_stoerungen = sum(1 for _ in client.iter_entries("stoerungen", filter_obj))
+    aktive_baustellen = sum(1 for _ in client.iter_entries("baustellen", filter_obj))
+    data = {
+        "typ": "status",
+        "revision": int(meta["revision"]),
+        "stoerungenDatenstand": meta.get("stoerungenDatenstand"),
+        "baustellenDatenstand": meta.get("baustellenDatenstand"),
+        "endeBauplanung": meta.get("endeBauplanung"),
+        "aktiveStoerungen": aktive_stoerungen,
+        "aktiveBaustellen": aktive_baustellen,
+    }
+    if json_mode(args):
+        emit_json(data)
+    else:
+        print(format_status_text(data))
+    return 0
