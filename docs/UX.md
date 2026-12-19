@@ -25,7 +25,6 @@ Datenstand ab. Es gibt keinen Login.
 
 ```ux-session
 $ pipx install git+https://github.com/smlfg/strecken-info-cli
-< strecken-info
 $ strecken-info status
 < Revision: 4024715
 < Aktive Störungen: 8
