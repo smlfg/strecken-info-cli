@@ -264,6 +264,41 @@ def build_parser() -> argparse.ArgumentParser:
 
     watch.set_defaults(handler=commands.cmd_watch_check)
 
+    config = subparsers.add_parser(
+        "config",
+        help="Standardwerte lokal speichern",
+        description="Standard-Region, -Ort oder -Strecke anzeigen, setzen oder zurücksetzen.",
+    )
+    _add_json_option(config)
+    config_sub = config.add_subparsers(dest="config_action")
+
+    config_show = config_sub.add_parser(
+        "show", help="Standardwerte anzeigen", description="Gespeicherte Standardwerte anzeigen."
+    )
+    _add_json_option(config_show)
+    config_show.set_defaults(handler=commands.cmd_config_show)
+
+    config_set = config_sub.add_parser(
+        "set", help="Standardwerte setzen", description="Standardwerte speichern (Datei 0600)."
+    )
+    config_set.add_argument("--region", type=_region, metavar="REGION", help="Standard-Region")
+    config_set.add_argument("--ort", metavar="ORT", help="Standard-Ort/Bahnhof")
+    config_set.add_argument(
+        "--strecke", type=_positive_int("--strecke"), metavar="NR", help="Standard-Streckennummer"
+    )
+    _add_json_option(config_set)
+    config_set.set_defaults(handler=commands.cmd_config_set)
+
+    config_reset = config_sub.add_parser(
+        "reset",
+        help="Standardwerte zurücksetzen",
+        description="Gespeicherte Standardwerte entfernen (idempotent).",
+    )
+    _add_json_option(config_reset)
+    config_reset.set_defaults(handler=commands.cmd_config_reset)
+
+    config.set_defaults(handler=commands.cmd_config_show)
+
     return parser
 
 

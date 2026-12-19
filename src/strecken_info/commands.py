@@ -18,7 +18,14 @@ from .filters import (
     matches_totalsperrung,
     normalize_region,
 )
-from .store import load_config, load_watch_store, save_watch_store
+from .store import (
+    config_view,
+    load_config,
+    load_watch_store,
+    reset_config,
+    save_config,
+    save_watch_store,
+)
 
 
 def json_mode(args: Any) -> bool:
@@ -670,4 +677,76 @@ def cmd_watch_check(args: Any) -> int:
                 print(f"Neu: {_watch_item_line(item)}")
             for item in geaendert:
                 print(f"Geändert: {_watch_item_line(item)}")
+    return 0
+
+
+def _config_lines(config: dict[str, Any]) -> list[str]:
+    lines: list[str] = []
+    if config.get("region"):
+        lines.append(f"Region: {config['region']}")
+    if config.get("ort"):
+        lines.append(f"Ort: {config['ort']}")
+    if config.get("strecke") is not None:
+        lines.append(f"Strecke: {config['strecke']}")
+    return lines
+
+
+def cmd_config_show(args: Any) -> int:
+    config = config_view(load_config())
+    data = {"typ": "config", "konfiguration": config}
+    if json_mode(args):
+        emit_json(data)
+    else:
+        lines = _config_lines(config)
+        if not lines:
+            print("Keine Standardwerte gespeichert.")
+        else:
+            print("Gespeicherte Standardwerte:")
+            print("\n".join(lines))
+    return 0
+
+
+def cmd_config_set(args: Any) -> int:
+    region = getattr(args, "region", None)
+    ort = getattr(args, "ort", None)
+    strecke = getattr(args, "strecke", None)
+    if region is None and ort is None and strecke is None:
+        raise UsageError(
+            "Mindestens ein Standardwert angeben: --region, --ort oder --strecke.",
+            "Beispiel: strecken-info config set --region suedwest --ort Stuttgart",
+        )
+    config = load_config()
+    if region is not None:
+        config["region"] = region
+    if ort is not None:
+        ort = str(ort).strip()
+        if not ort:
+            raise UsageError(
+                "--ort darf nicht leer sein.",
+                "Beispiel: strecken-info config set --ort Stuttgart",
+            )
+        config["ort"] = ort
+    if strecke is not None:
+        config["strecke"] = int(strecke)
+    path = save_config(config)
+    view = config_view(config)
+    data = {"typ": "config", "konfiguration": view, "pfad": str(path)}
+    if json_mode(args):
+        emit_json(data)
+    else:
+        print(f"Standardwerte gespeichert: {path}")
+        lines = _config_lines(view)
+        if lines:
+            print("\n".join(lines))
+    return 0
+
+
+def cmd_config_reset(args: Any) -> int:
+    reset_config()
+    config = config_view({})
+    data = {"typ": "config", "konfiguration": config}
+    if json_mode(args):
+        emit_json(data)
+    else:
+        print("Standardwerte zurückgesetzt.")
     return 0
