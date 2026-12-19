@@ -129,6 +129,26 @@ def build_parser() -> argparse.ArgumentParser:
     _add_json_option(stoerungen)
     stoerungen.set_defaults(handler=commands.cmd_stoerungen)
 
+    baustellen = subparsers.add_parser(
+        "baustellen",
+        help="Baustellen anzeigen",
+        description="Baustellen suchen und filtern.",
+    )
+    baustellen.add_argument(
+        "suche",
+        nargs="?",
+        metavar="SUCHE",
+        help="Bahnhof/Ort, Arbeiten, Wirkung oder Streckennummer",
+    )
+    _add_common_filter_options(baustellen)
+    baustellen.add_argument(
+        "--nur-totalsperrung",
+        action="store_true",
+        help="Nur Baustellen mit Wirkung TOTALSPERRUNG",
+    )
+    _add_json_option(baustellen)
+    baustellen.set_defaults(handler=commands.cmd_baustellen)
+
     return parser
 
 

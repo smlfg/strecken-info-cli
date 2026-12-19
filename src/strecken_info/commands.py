@@ -190,3 +190,57 @@ def cmd_stoerungen(args: Any) -> int:
     else:
         print(format_stoerungen_text(treffer))
     return 0
+
+
+def format_baustelle_block(entry: dict[str, Any]) -> list[str]:
+    ident = entry.get("baustellenID") or entry.get("id") or "?"
+    schwere = str(entry.get("gleisEinschraenkung") or entry.get("schwere") or "")
+    wirkung = str(entry.get("wirkung") or "")
+    head = f"{ident}  {schwere}  {wirkung}".rstrip()
+    lines = [head]
+    von = entry.get("langnameVon") or entry.get("ril100Von") or ""
+    bis = entry.get("langnameBis") or entry.get("ril100Bis") or ""
+    if von or bis:
+        lines.append(f"  Ort: {von or '?'} – {bis or '?'}")
+    arbeiten = str(entry.get("arbeiten") or "")
+    if arbeiten:
+        lines.append(f"  Arbeiten: {arbeiten}")
+    strecken = entry.get("streckennummern") or []
+    if strecken:
+        lines.append("  Strecke: " + ", ".join(str(num) for num in strecken))
+    zeitraum = entry.get("zeitraum") if isinstance(entry.get("zeitraum"), dict) else {}
+    beginn = zeitraum.get("beginn")
+    ende = zeitraum.get("ende")
+    if beginn or ende:
+        lines.append(f"  Zeitraum: {beginn or '?'} – {ende or '?'}")
+    return lines
+
+
+def format_baustellen_text(treffer: list[dict[str, Any]]) -> str:
+    lines = [f"{len(treffer)} Baustellen"]
+    for entry in treffer:
+        lines.append("")
+        lines.extend(format_baustelle_block(entry))
+    return "\n".join(lines)
+
+
+def cmd_baustellen(args: Any) -> int:
+    region, strecke, suche = resolve_query_defaults(args)
+    client = Client()
+    treffer = collect_entries(
+        client,
+        "baustelle",
+        suche=suche,
+        region=region,
+        strecke=strecke,
+        schwere=args.schwere,
+        stunden=args.stunden,
+        limit=args.limit,
+        nur_totalsperrung=bool(args.nur_totalsperrung),
+    )
+    data = {"typ": "baustellen", "anzahl": len(treffer), "treffer": treffer}
+    if json_mode(args):
+        emit_json(data)
+    else:
+        print(format_baustellen_text(treffer))
+    return 0
