@@ -79,7 +79,10 @@ Textausgabe: erste Zeile `<N> Störungen`, danach je Eintrag ID, Schwere,
 Ursache/Text, betroffene Abschnitte/Orte und Zeitraum. Keine Treffer:
 `0 Störungen` (Exit 0).
 
-JSON: `{"typ":"stoerungen","anzahl":N,"treffer":[{"id":"BZI_...", ...}]}`.
+JSON: `{"typ":"stoerungen","anzahl":N,"treffer":[...]}`. Jeder Treffer enthält
+`id` (`key`), `schwere` (`LEICHT`/`MITTEL`/`SCHWER`) und die Originalfelder der
+Quelle (u. a. `regionalbereiche`, `abschnitte`, `wirkungenMitVerkehrsarten`,
+`zeitraum`, `text`, `cause`).
 
 ### `baustellen [SUCHE] [--region REGION] [--strecke NR] [--nur-totalsperrung] [--schwere leicht|mittel|schwer] [--stunden N] [--limit N]`
 
@@ -91,7 +94,10 @@ Suchbegriff trifft u. a. `langnameVon`, `langnameBis`, `ril100Von`,
 Textausgabe: erste Zeile `<N> Baustellen`, danach je Eintrag ID, Ort/Bahnhof,
 Arbeiten, Wirkung, Zeitraum. Keine Treffer: `0 Baustellen` (Exit 0).
 
-JSON: `{"typ":"baustellen","anzahl":N,"treffer":[{"id":"72720.1", ...}]}`.
+JSON: `{"typ":"baustellen","anzahl":N,"treffer":[...]}`. Jeder Treffer enthält
+`id` (`baustellenID`), `schwere` (`LEICHT`/`MITTEL`/`SCHWER`) und die
+Originalfelder der Quelle (u. a. `regionen`, `wirkung`, `streckennummern`,
+`langnameVon`, `langnameBis`, `arbeiten`, `zeitraum`).
 
 ### `suche <ORT_ODER_STRECKE> [--region REGION] [--limit N] [--stunden N]`
 
