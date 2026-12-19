@@ -7,7 +7,7 @@ import sys
 from typing import Any
 
 from .client import Client
-from .errors import ContentError, NotFoundError, UsageError
+from .errors import NotFoundError, UsageError
 from .filters import (
     build_filter,
     enrich,
