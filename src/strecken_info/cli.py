@@ -48,6 +48,15 @@ def _schwere(value: str) -> str:
         raise argparse.ArgumentTypeError(str(exc)) from exc
 
 
+def _watch_typ(value: str) -> str:
+    key = str(value).strip().lower()
+    if key in ("stoerungen", "baustellen", "beide"):
+        return key
+    raise argparse.ArgumentTypeError(
+        f"Ungültiger Watch-Typ {value!r}. Erlaubte Werte: stoerungen, baustellen, beide."
+    )
+
+
 def _add_json_option(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--json",
@@ -198,6 +207,62 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _add_json_option(status)
     status.set_defaults(handler=commands.cmd_status)
+
+    watch = subparsers.add_parser(
+        "watch",
+        help="Gespeicherte Suchen auf Neues prüfen",
+        description="Watches anlegen, anzeigen, prüfen und entfernen.",
+    )
+    _add_json_option(watch)
+    watch_sub = watch.add_subparsers(dest="watch_action")
+
+    watch_add = watch_sub.add_parser(
+        "add", help="Watch anlegen", description="Gespeicherte Suche anlegen."
+    )
+    watch_add.add_argument(
+        "suche",
+        nargs="?",
+        metavar="SUCHE",
+        help="Bahnhof/Ort, Ursache, Text oder Streckennummer",
+    )
+    watch_add.add_argument("--region", type=_region, metavar="REGION", help="Regionalbereich")
+    watch_add.add_argument(
+        "--strecke", type=_positive_int("--strecke"), metavar="NR", help="Streckennummer"
+    )
+    watch_add.add_argument(
+        "--typ",
+        type=_watch_typ,
+        default="beide",
+        metavar="TYP",
+        help="stoerungen, baustellen oder beide (Standard: beide)",
+    )
+    _add_json_option(watch_add)
+    watch_add.set_defaults(handler=commands.cmd_watch_add)
+
+    watch_list = watch_sub.add_parser(
+        "list", help="Watches anzeigen", description="Gespeicherte Watches auflisten."
+    )
+    _add_json_option(watch_list)
+    watch_list.set_defaults(handler=commands.cmd_watch_list)
+
+    watch_check = watch_sub.add_parser(
+        "check",
+        help="Watches prüfen (Standard)",
+        description="Neue oder geänderte Einträge seit dem letzten Aufruf melden.",
+    )
+    _add_json_option(watch_check)
+    watch_check.set_defaults(handler=commands.cmd_watch_check)
+
+    watch_remove = watch_sub.add_parser(
+        "remove", help="Watch entfernen", description="Watch per ID entfernen."
+    )
+    watch_remove.add_argument(
+        "kennung", metavar="ID", type=_positive_int("ID"), help="Watch-ID"
+    )
+    _add_json_option(watch_remove)
+    watch_remove.set_defaults(handler=commands.cmd_watch_remove)
+
+    watch.set_defaults(handler=commands.cmd_watch_check)
 
     return parser
 

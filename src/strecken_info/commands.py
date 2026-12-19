@@ -18,7 +18,7 @@ from .filters import (
     matches_totalsperrung,
     normalize_region,
 )
-from .store import load_config
+from .store import load_config, load_watch_store, save_watch_store
 
 
 def json_mode(args: Any) -> bool:
@@ -445,4 +445,229 @@ def cmd_status(args: Any) -> int:
         emit_json(data)
     else:
         print(format_status_text(data))
+    return 0
+
+
+def _watch_typ(value: Any) -> str:
+    typ = str(value or "beide").strip().lower()
+    if typ not in ("stoerungen", "baustellen", "beide"):
+        raise UsageError(
+            f"Ungültiger Watch-Typ {value!r}. Erlaubte Werte: stoerungen, baustellen, beide.",
+            "Watch mit --typ stoerungen, --typ baustellen oder --typ beide anlegen.",
+        )
+    return typ
+
+
+def _watch_region(value: Any) -> str | None:
+    if value is None:
+        return None
+    try:
+        return normalize_region(str(value))
+    except ValueError:
+        return None
+
+
+def _watch_strecke(value: Any) -> int | None:
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number > 0 else None
+
+
+def _watch_summary(watch: dict[str, Any]) -> str:
+    parts = [f"Typ {watch.get('typ') or 'beide'}"]
+    if watch.get("suche"):
+        parts.append(f"Suche {watch['suche']}")
+    if watch.get("region"):
+        parts.append(f"Region {watch['region']}")
+    if watch.get("strecke"):
+        parts.append(f"Strecke {watch['strecke']}")
+    return ", ".join(parts)
+
+
+def _watch_item_line(item: dict[str, Any]) -> str:
+    art = "Störung" if item.get("art") == "stoerung" else "Baustelle"
+    ident = item.get("id") or "?"
+    detail = (
+        item.get("cause")
+        or item.get("arbeiten")
+        or item.get("wirkung")
+        or item.get("text")
+        or ""
+    )
+    detail = _short_text(str(detail), 100)
+    return f"{art} {ident}" + (f": {detail}" if detail else "")
+
+
+def _watch_state_key(art: str, item: dict[str, Any]) -> str:
+    ident = item.get("id")
+    if ident is None:
+        ident = json.dumps(item, sort_keys=True, ensure_ascii=False)
+    return f"{art}:{ident}"
+
+
+def _watch_signature(item: dict[str, Any]) -> str:
+    import hashlib
+
+    payload = json.dumps(item, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def cmd_watch_add(args: Any) -> int:
+    store = load_watch_store()
+    watches = list(store["watches"])
+    ids = []
+    for watch in watches:
+        try:
+            ids.append(int(watch.get("id")))
+        except (TypeError, ValueError):
+            continue
+    watch_id = max(ids, default=0) + 1
+    watch = {
+        "id": watch_id,
+        "suche": args.suche,
+        "region": args.region,
+        "strecke": args.strecke,
+        "typ": args.typ,
+    }
+    watches.append(watch)
+    store["watches"] = watches
+    path = save_watch_store(store)
+    data = {
+        "typ": "watch",
+        "id": watch_id,
+        "watch": watch,
+        "watches": watches,
+        "pfad": str(path),
+    }
+    if json_mode(args):
+        emit_json(data)
+    else:
+        print(f"Watch {watch_id} gespeichert: {_watch_summary(watch)}")
+        print(f"Datei: {path}")
+    return 0
+
+
+def cmd_watch_list(args: Any) -> int:
+    watches = load_watch_store()["watches"]
+    data = {"typ": "watch", "anzahl": len(watches), "watches": watches}
+    if json_mode(args):
+        emit_json(data)
+    else:
+        if not watches:
+            print("Keine gespeicherten Watches.")
+        else:
+            print(f"{len(watches)} Watches")
+            for watch in watches:
+                print(f"{watch.get('id')}: {_watch_summary(watch)}")
+    return 0
+
+
+def cmd_watch_remove(args: Any) -> int:
+    store = load_watch_store()
+    watches = list(store["watches"])
+    keep = [watch for watch in watches if str(watch.get("id")) != str(args.kennung)]
+    removed = len(keep) != len(watches)
+    store["watches"] = keep
+    if removed:
+        save_watch_store(store)
+    data = {
+        "typ": "watch",
+        "id": args.kennung,
+        "entfernt": removed,
+        "watches": keep,
+    }
+    if json_mode(args):
+        emit_json(data)
+    elif removed:
+        print(f"Watch {args.kennung} entfernt.")
+    else:
+        print(f"Watch {args.kennung} nicht gefunden (nichts zu tun).")
+    return 0
+
+
+def cmd_watch_check(args: Any) -> int:
+    store = load_watch_store()
+    watches = list(store["watches"])
+    if not watches:
+        data = {"typ": "watch", "anzahl": 0, "neu": [], "geaendert": [], "watches": []}
+        if json_mode(args):
+            emit_json(data)
+        else:
+            print("Keine gespeicherten Watches.")
+        return 0
+
+    client = Client()
+    neu: list[dict[str, Any]] = []
+    geaendert: list[dict[str, Any]] = []
+    old_staende = store.get("staende") if isinstance(store.get("staende"), dict) else {}
+    new_staende: dict[str, Any] = dict(old_staende)
+
+    for watch in watches:
+        typ = _watch_typ(watch.get("typ"))
+        region = _watch_region(watch.get("region"))
+        strecke = _watch_strecke(watch.get("strecke"))
+        suche = watch.get("suche") or None
+        arts: list[str] = []
+        if typ in ("stoerungen", "beide"):
+            arts.append("stoerung")
+        if typ in ("baustellen", "beide"):
+            arts.append("baustelle")
+        current: list[tuple[str, str, dict[str, Any]]] = []
+        for art in arts:
+            for entry in collect_entries(
+                client,
+                art,
+                suche=suche,
+                region=region,
+                strecke=strecke,
+                schwere=None,
+                stunden=24,
+                limit=None,
+            ):
+                item = dict(entry)
+                item["art"] = art
+                key = _watch_state_key(art, item)
+                current.append((key, _watch_signature(item), item))
+
+        previous_state = old_staende.get(str(watch.get("id"))) or {}
+        if isinstance(previous_state, dict) and isinstance(previous_state.get("eintraege"), dict):
+            previous = previous_state["eintraege"]
+        elif isinstance(previous_state, dict):
+            previous = previous_state
+        else:
+            previous = {}
+
+        current_map: dict[str, str] = {}
+        for key, signature, item in current:
+            current_map[key] = signature
+            if key not in previous:
+                neu.append(item)
+            elif previous.get(key) != signature:
+                geaendert.append(item)
+        new_staende[str(watch.get("id"))] = {"eintraege": current_map}
+
+    store["staende"] = new_staende
+    save_watch_store(store)
+
+    total = len(neu) + len(geaendert)
+    data = {
+        "typ": "watch",
+        "anzahl": total,
+        "neu": neu,
+        "geaendert": geaendert,
+        "watches": watches,
+    }
+    if json_mode(args):
+        emit_json(data)
+    else:
+        if total == 0:
+            print("Keine neuen oder geänderten Einträge.")
+        else:
+            print(f"{total} neue oder geänderte Einträge")
+            for item in neu:
+                print(f"Neu: {_watch_item_line(item)}")
+            for item in geaendert:
+                print(f"Geändert: {_watch_item_line(item)}")
     return 0
