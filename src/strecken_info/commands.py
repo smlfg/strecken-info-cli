@@ -7,7 +7,7 @@ import sys
 from typing import Any
 
 from .client import Client
-from .errors import ContentError, UsageError
+from .errors import ContentError, NotFoundError, UsageError
 from .filters import (
     build_filter,
     enrich,
@@ -288,4 +288,126 @@ def cmd_suche(args: Any) -> int:
         for entry in baustellen:
             lines += format_baustelle_block(entry)
         print("\n".join(lines))
+    return 0
+
+
+def _unique_verkehrsarten(entry: dict[str, Any]) -> list[str]:
+    values: list[str] = []
+    for wirkung in entry.get("wirkungenMitVerkehrsarten") or []:
+        if isinstance(wirkung, dict):
+            for art in wirkung.get("verkehrsarten") or []:
+                if str(art) not in values:
+                    values.append(str(art))
+    return values
+
+
+def _format_wirkungen(entry: dict[str, Any]) -> list[str]:
+    lines: list[str] = []
+    for wirkung in entry.get("wirkungenMitVerkehrsarten") or []:
+        if not isinstance(wirkung, dict):
+            continue
+        name = str(wirkung.get("wirkung") or "?")
+        arten = wirkung.get("verkehrsarten") or []
+        suffix = f" ({', '.join(str(art) for art in arten)})" if arten else ""
+        lines.append(f"  {name}{suffix}")
+    return lines
+
+
+def format_detail_text(entry: dict[str, Any], art: str, kennung: str) -> str:
+    ident = entry.get("id") or kennung
+    lines = [str(ident)]
+    if art == "stoerung":
+        text = str(entry.get("text") or "").strip()
+        if text:
+            lines.append(text)
+        cause = str(entry.get("cause") or "")
+        subcause = str(entry.get("subcause") or "")
+        if cause or subcause:
+            cause_line = cause + (f" / {subcause}" if subcause else "")
+            lines.append(f"Ursache: {cause_line}")
+        numbers = entry.get("streckennummern")
+        if numbers is None:
+            numbers = []
+            for abschnitt in entry.get("abschnitte") or []:
+                if isinstance(abschnitt, dict) and abschnitt.get("streckennummer") is not None:
+                    numbers.append(abschnitt["streckennummer"])
+        unique_numbers = sorted({int(num) for num in numbers if str(num).isdigit()})
+        lines.append("Strecke: " + (", ".join(str(num) for num in unique_numbers) or "-"))
+        lines.append(f"Schwere: {entry.get('gleisEinschraenkung') or entry.get('schwere') or '-'}")
+        lines.append("Abschnitte:")
+        pairs = _section_pairs(entry)
+        if pairs:
+            for von, bis, strecke in pairs:
+                suffix = f" [Strecke {strecke}]" if strecke is not None else ""
+                lines.append(f"  {von} – {bis}{suffix}")
+        else:
+            lines.append("  keine")
+        zeitraum = entry.get("zeitraum") if isinstance(entry.get("zeitraum"), dict) else {}
+        lines.append(f"Zeitraum: {zeitraum.get('beginn') or '?'} – {zeitraum.get('ende') or '?'}")
+        arten = _unique_verkehrsarten(entry)
+        lines.append("Verkehrsarten: " + (", ".join(arten) or "-"))
+        lines.append("Wirkungen:")
+        wirkungen = _format_wirkungen(entry)
+        lines.extend(wirkungen or ["  keine"])
+        orte: list[str] = []
+        for stelle in entry.get("betriebsstellen") or []:
+            if isinstance(stelle, dict):
+                name = stelle.get("langname") or stelle.get("ril100")
+                if name and str(name) not in orte:
+                    orte.append(str(name))
+        if orte:
+            lines.append("Betriebsstellen: " + ", ".join(orte))
+    else:
+        lines.append("Art: Baustelle")
+        lines.append(f"Arbeiten: {entry.get('arbeiten') or '-'}")
+        lines.append(f"Wirkung: {entry.get('wirkung') or '-'}")
+        strecken = entry.get("streckennummern") or []
+        lines.append("Strecke: " + (", ".join(str(num) for num in strecken) or "-"))
+        lines.append(f"Schwere: {entry.get('gleisEinschraenkung') or entry.get('schwere') or '-'}")
+        von = entry.get("langnameVon") or entry.get("ril100Von") or "?"
+        bis = entry.get("langnameBis") or entry.get("ril100Bis") or "?"
+        lines.append("Abschnitte:")
+        lines.append(f"  {von} – {bis}")
+        if entry.get("richtung"):
+            lines.append(f"Richtung: {entry.get('richtung')}")
+        zeitraum = entry.get("zeitraum") if isinstance(entry.get("zeitraum"), dict) else {}
+        lines.append(f"Zeitraum: {zeitraum.get('beginn') or '?'} – {zeitraum.get('ende') or '?'}")
+        lines.append("Verkehrsarten: -")
+        lines.append("Wirkungen:")
+        lines.append(f"  {entry.get('wirkung') or '-'}")
+    return "\n".join(lines)
+
+
+def _find_detail(client: Client, kennung: str) -> tuple[dict[str, Any], str]:
+    ident = str(kennung).strip()
+    arts: list[str]
+    if ident.upper().startswith("BZI_"):
+        arts = ["stoerung"]
+    else:
+        arts = ["baustelle"]
+    for art in arts:
+        kind = "stoerungen" if art == "stoerung" else "baustellen"
+        for raw in client.iter_entries(kind, build_filter(stunden=24)):
+            if art == "stoerung":
+                key = str(raw.get("key") or "")
+                if key.casefold() == ident.casefold():
+                    return enrich(raw, art), art
+            else:
+                key = str(raw.get("baustellenID") or "")
+                if key.casefold() == ident.casefold():
+                    return enrich(raw, art), art
+    raise NotFoundError(
+        f"ID {ident} nicht gefunden.",
+        "Gültige IDs mit strecken-info stoerungen oder strecken-info baustellen anzeigen.",
+    )
+
+
+def cmd_detail(args: Any) -> int:
+    client = Client()
+    entry, art = _find_detail(client, args.kennung)
+    data = {"typ": "detail", "id": entry.get("id"), "art": art, "eintrag": entry}
+    if json_mode(args):
+        emit_json(data)
+    else:
+        print(format_detail_text(entry, art, args.kennung))
     return 0

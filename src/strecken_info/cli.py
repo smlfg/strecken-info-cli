@@ -182,6 +182,15 @@ def build_parser() -> argparse.ArgumentParser:
     _add_json_option(suche)
     suche.set_defaults(handler=commands.cmd_suche)
 
+    detail = subparsers.add_parser(
+        "detail",
+        help="Einzelne Störung oder Baustelle nachlesen",
+        description="Volltext, Abschnitte, Zeiten, Verkehrsarten und Wirkungen einer ID.",
+    )
+    detail.add_argument("kennung", metavar="ID", help="Störungs-ID (BZI_…) oder Baustellen-ID")
+    _add_json_option(detail)
+    detail.set_defaults(handler=commands.cmd_detail)
+
     return parser
 
 
