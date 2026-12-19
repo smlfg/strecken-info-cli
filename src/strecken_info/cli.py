@@ -149,6 +149,39 @@ def build_parser() -> argparse.ArgumentParser:
     _add_json_option(baustellen)
     baustellen.set_defaults(handler=commands.cmd_baustellen)
 
+    suche = subparsers.add_parser(
+        "suche",
+        help="Störungen und Baustellen gemeinsam durchsuchen",
+        description="Kombinierte Suche über Störungen und Baustellen.",
+    )
+    suche.add_argument(
+        "begriff",
+        metavar="ORT_ODER_STRECKE",
+        help="Bahnhof/Ort oder Streckennummer",
+    )
+    suche.add_argument(
+        "--region",
+        type=_region,
+        metavar="REGION",
+        help="Regionalbereich: mitte, nord, ost, sued, suedost, suedwest, west",
+    )
+    suche.add_argument(
+        "--stunden",
+        type=_positive_int("--stunden"),
+        default=24,
+        metavar="N",
+        help="Vorschau in Stunden (Standard: 24)",
+    )
+    suche.add_argument(
+        "--limit",
+        type=_positive_int("--limit"),
+        default=20,
+        metavar="N",
+        help="Maximale Trefferzahl je Kategorie (Standard: 20)",
+    )
+    _add_json_option(suche)
+    suche.set_defaults(handler=commands.cmd_suche)
+
     return parser
 
 

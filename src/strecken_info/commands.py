@@ -244,3 +244,48 @@ def cmd_baustellen(args: Any) -> int:
     else:
         print(format_baustellen_text(treffer))
     return 0
+
+
+def cmd_suche(args: Any) -> int:
+    config = load_config()
+    region = args.region
+    if region is None and config.get("region"):
+        try:
+            region = normalize_region(config["region"])
+        except ValueError:
+            region = None
+    client = Client()
+    stoerungen = collect_entries(
+        client,
+        "stoerung",
+        suche=args.begriff,
+        region=region,
+        stunden=args.stunden,
+        limit=args.limit,
+    )
+    baustellen = collect_entries(
+        client,
+        "baustelle",
+        suche=args.begriff,
+        region=region,
+        stunden=args.stunden,
+        limit=args.limit,
+    )
+    data = {
+        "typ": "suche",
+        "begriff": args.begriff,
+        "anzahl": len(stoerungen) + len(baustellen),
+        "stoerungen": {"anzahl": len(stoerungen), "treffer": stoerungen},
+        "baustellen": {"anzahl": len(baustellen), "treffer": baustellen},
+    }
+    if json_mode(args):
+        emit_json(data)
+    else:
+        lines = [f"Störungen: {len(stoerungen)}"]
+        for entry in stoerungen:
+            lines += format_stoerung_block(entry)
+        lines.append(f"Baustellen: {len(baustellen)}")
+        for entry in baustellen:
+            lines += format_baustelle_block(entry)
+        print("\n".join(lines))
+    return 0
