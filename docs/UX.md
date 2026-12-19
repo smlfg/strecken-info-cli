@@ -1,92 +1,114 @@
-# UX-Spec: kurstool
+# UX-Spec: strecken-info
 
-Diese Datei ist die Vorlage für `docs/UX.md` in jedem neuen Repo. Sie wird vor der ersten Codezeile ausgefüllt. Alle Befehle sind so abtippbar, wie ein Mensch sie im Terminal eingibt. Beispielwerte (Tool `kurstool`, Kursnummern, Mails auf `.invalid`) werden durch die echten Werte des Projekts ersetzt.
+`strecken-info` zeigt die offizielle DB-InfraGO-Infrastruktur-Lage von
+strecken-info.de im Terminal: aktuelle Störungen, Baustellen, Totalsperrungen
+und Streckenruhen im deutschen Schienennetz. Read-only, kein Login.
 
-Ablauf beim Ausfüllen:
-
-1. Website live öffnen und die drei wichtigsten Aufgaben eines Menschen heraussuchen.
-2. Jede Aufgabe als Sitzung mitschreiben: Befehl, Eingabe, erwartete Ausgabe.
-3. Lesende Routen und alle Formularschritte der schreibenden Aktion ergänzen.
-4. Fixtures unter `tests/fixtures/ux/` ablegen.
-5. `python tests/harness/ux_check.py --spec-only` laufen lassen; erst bei grünem UX01 weiterbauen.
+Die Datums-Env `STRECKEN_INFO_HEUTE=JJJJ-MM-TT` ist nur für deterministische Tests
+gedacht; Menschen nutzen die menschliche Form (z. B. `strecken-info stoerungen`).
 
 ## Meta
 
-Das Meta-Objekt benennt den Befehlsnamen im PATH, den Installationsbefehl und alle Umgebungsvariablen. `base_url_env` ist Pflicht, sobald es Routen oder Formsteps gibt. `credential_env` führt dazu, dass das Tool einen `login`-Befehl haben muss.
-
 ```ux-meta
-{"tool": "kurstool",
- "install": "pipx install git+https://github.com/smlfg/kurstool-cli",
- "base_url_env": "KURSTOOL_BASE_URL",
- "env": {"KURSTOOL_STATUSGRUPPE": "studierende"},
- "credential_env": ["KURSTOOL_LOGIN_USER", "KURSTOOL_LOGIN_PASSWORD"]}
+{"tool": "strecken-info",
+ "install": "pipx install git+https://github.com/smlfg/strecken-info-cli",
+ "base_url_env": "STRECKEN_INFO_BASE_URL",
+ "env": {"STRECKEN_INFO_HEUTE": "2026-12-19"}}
 ```
 
 ## Sitzungen
 
-Jede Sitzung ist eine Nutzer-Aufgabe. Es müssen mindestens drei sein, darunter Login, Suche per Name und eine schreibende Aktion. `$` ist ein Befehl, `>` eine Eingabe, `<` eine erwartete Ausgabe und `!` der erwartete Exit-Code. Der Installationsbefehl wird von der Harness durch eine lokale Installation in ein frisches venv ersetzt.
+### Installation und Datenstand
 
-### Installation und Login
-
-Der Login fragt im Terminal interaktiv nach Benutzer und Passwort. Das Passwort wird nicht angezeigt und nicht gespeichert; die Sitzung landet im Schlüsselbund oder in einer Datei mit Rechten 0600. Die Zugangsdaten stammen aus einem Testkonto, nie aus echten Daten.
+Die erste Sitzung installiert das Werkzeug per pipx und fragt den aktuellen
+Datenstand ab. Es gibt keinen Login.
 
 ```ux-session
-$ pipx install git+https://github.com/smlfg/kurstool-cli
-< kurstool
-$ kurstool login
-< Benutzer:
-> max.mustermann@example.invalid
-< Passwort:
-> geheim
-< Login erfolgreich
+$ pipx install git+https://github.com/smlfg/strecken-info-cli
+< strecken-info
+$ strecken-info status
+< Revision: 4024715
+< Aktive Störungen: 8
+< Aktive Baustellen: 12
 ! exit 0
 ```
 
-### Kurse nach Namen suchen
+### Aktuelle Störungen in Südwest
 
-Der Suchbegriff ist positional. Die Ausgabe zeigt Namen und Kursnummer, damit ein Mensch ohne Nachschlagen weiterarbeiten kann.
+Regionen werden als kurze Namen getippt (`suedwest`, auch `südwest` funktioniert).
+`--limit 5` liefert die fünf Störungen im Regionalbereich Südwest.
 
 ```ux-session
-$ kurstool search volleyball
-< 1) Volleyball Anfänger (Kurs 32304)
-< 2) Volleyball Fortgeschritten (Kurs 32305)
+$ strecken-info stoerungen --region suedwest --limit 5
+< 5 Störungen
+< BZI_35991
+< BZI_36065
+< BZI_36067
+< BZI_36070
+< BZI_36074
 ! exit 0
 ```
 
-### Kurs verbindlich buchen
+### Baustellen nach Ort suchen
 
-Die schreibende Aktion zeigt zuerst Kurs, Ort und Preis. Danach fragt sie mit Default Nein. Erst nach `j` werden alle Formularschritte bis zur endgültigen Bestätigung gesendet. Bei `N` endet der Befehl ohne Request an einen Schritt ohne `before_confirm`.
+Der Suchbegriff ist positional und wird case-insensitive auf Bahnhofs-/Ortsnamen
+(`langname`, `ril100`), Arbeiten und weitere Felder angewendet.
 
 ```ux-session
-$ kurstool book "Volleyball Anfänger"
-< Kurs: Volleyball Anfänger (32304)
-< Ort: Sporthalle Nord
-< Preis: 25,00 EUR
-< Buchung verbindlich? [j/N]
-> j
-< Buchung bestätigt
-< Bestätigungsnummer: KB-2026-0042
+$ strecken-info baustellen Stuttgart --limit 5
+< 2 Baustellen
+< 72720.1
+< 72720.2
+< Stuttgart-Bad Cannstatt
+! exit 0
+```
+
+### Kombinierte Suche nach Streckennummer
+
+`suche` durchsucht Störungen und Baustellen gemeinsam, hier nach Strecke 2800.
+
+```ux-session
+$ strecken-info suche 2800
+< Störungen: 2
+< BZI_15178
+< BZI_35853
+< Baustellen: 4
+< 73744.1
+< 73744.2
+< 73744.3
+< 73744.4
+! exit 0
+```
+
+### Detailansicht einer Störung
+
+`detail` zeigt Volltext, Zeiten, Abschnitte, Verkehrsarten und Wirkungen.
+
+```ux-session
+$ strecken-info detail BZI_36074
+< BZI_36074
+< Personenunfall zwischen Freudenstadt Hbf und Schopfloch.
+< Strecke: 4880
+< SCHWER
 ! exit 0
 ```
 
 ## Lesende Routen
 
-Hier stehen alle Routen, die die Sitzungen gegen den Fake-Server brauchen. `path` wird ohne Querystring exakt verglichen; `query_contains` ist optional. Der Login ist ein POST, löst aber keine Buchung aus und gehört deshalb zu den lesenden Routen. Die Antwortdateien liegen relativ zum Repo.
+Der Fake-Server bedient den WebSocket-Fallback per `GET /api/websocket` mit HTTP 200
+JSON und die drei Listen-Endpunkte per `POST`. Live wird für die Revision
+`wss://strecken-info.de/api/websocket` genutzt; alle Antworten sind
+`application/json;charset=UTF-8`.
 
 ```ux-routes
-[{"method":"POST","path":"/login","response":"tests/fixtures/ux/login_erfolg.html","status":200,"content_type":"text/html; charset=utf-8"},
- {"method":"GET","path":"/kurse","query_contains":"volleyball","response":"tests/fixtures/ux/kurse.html","status":200,"content_type":"text/html; charset=utf-8"},
- {"method":"GET","path":"/kurse/32304","response":"tests/fixtures/ux/kurs_32304.html","status":200,"content_type":"text/html; charset=utf-8"}]
+[{"method":"GET","path":"/api/websocket","response":"tests/fixtures/ux/websocket.json","status":200,"content_type":"application/json;charset=UTF-8"},
+ {"method":"POST","path":"/api/stoerungen","response":"tests/fixtures/ux/stoerungen.json","status":200,"content_type":"application/json;charset=UTF-8"},
+ {"method":"POST","path":"/api/baustellen","response":"tests/fixtures/ux/baustellen.json","status":200,"content_type":"application/json;charset=UTF-8"},
+ {"method":"POST","path":"/api/streckenruhen","response":"tests/fixtures/ux/streckenruhen.json","status":200,"content_type":"application/json;charset=UTF-8"}]
 ```
 
-## Formularschritte der schreibenden Aktion
+## Schreibende Aktionen
 
-Die Liste enthält ALLE Requests in Reihenfolge, bis die Buchung endgültig bestätigt ist. `sends` nennt Feldnamen, die im Body vorkommen müssen; ein `*` am Ende erlaubt Präfix-Treffer. `before_confirm: true` ist nur für Schritte erlaubt, die vor der `[j/N]`-Frage laufen und nichts verbindlich auslösen, zum Beispiel das Öffnen des Formulars. `live: erkundet` heißt lesend auf der echten Seite gesehen, `live: synthetisch` heißt nachgebaut und als solches markiert.
-
-```ux-formsteps
-[{"id":"formular_oeffnen","method":"POST","path":"/buchen/32304","sends":["kurs_id"],"response":"tests/fixtures/ux/buchen_formular.html","before_confirm":true,"live":"erkundet"},
- {"id":"teilnehmerdaten","method":"POST","path":"/buchen/32304","sends":["vorname","nachname","email","statusgruppe"],"response":"tests/fixtures/ux/buchen_uebersicht.html","live":"synthetisch"},
- {"id":"verbindlich","method":"POST","path":"/buchen/32304","sends":["bestaetigungstoken"],"response":"tests/fixtures/ux/buchen_bestaetigt.html","final":true,"live":"synthetisch"}]
-```
-
-Der letzte Schritt trägt `"final": true`. Fehlt ein Schritt oder endet die Aktion nach dem ersten Request, meldet `ux_check.py` UX08 und `ux_session.py` bricht den Lauf ab. Beide Gates müssen grün sein, bevor der Build als fertig gilt.
+Das Tool ist vollständig read-only (kein Login, keine schreibenden Requests an den
+Dienst). Es gibt daher keine `ux-formsteps` und keine Bestätigungsfrage `[j/N]`.
+`watch` und `config` speichern nur lokal in einer Datei mit Rechten 0600.
