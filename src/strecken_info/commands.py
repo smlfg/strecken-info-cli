@@ -16,7 +16,9 @@ from .filters import (
     matches_search,
     matches_strecke,
     matches_totalsperrung,
+    matches_zeitraum,
     normalize_region,
+    reference_now,
 )
 from .store import (
     config_view,
@@ -151,7 +153,15 @@ def collect_entries(
         nur_totalsperrung=nur_totalsperrung,
     )
     treffer: list[dict[str, Any]] = []
+    now = reference_now()
     for entry in client.iter_entries(kind, filter_obj):
+        if not matches_zeitraum(
+            entry,
+            stunden=stunden,
+            now=now,
+            start_window=(art == "stoerung"),
+        ):
+            continue
         if art == "stoerung":
             if not matches_region(entry, art, region):
                 continue

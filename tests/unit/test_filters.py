@@ -10,6 +10,7 @@ from strecken_info.filters import (
     matches_search,
     matches_strecke,
     matches_totalsperrung,
+    matches_zeitraum,
     normalize_region,
     normalize_schwere,
     normalize_text,
@@ -127,3 +128,23 @@ def test_build_filter_region_und_strecke():
     assert flt["streckennummern"] == [2800]
     assert flt["zeitraum"] == {"type": "ROLLIEREND", "stunden": 48}
     assert flt["baustellenNurTotalsperrung"] is True
+
+
+def test_zeitraum_filtert_abgelaufen_und_future_start(monkeypatch):
+    monkeypatch.setenv("STRECKEN_INFO_HEUTE", "2026-12-19")
+    future = dict(STOERUNG, zeitraum={
+        "beginn": "2026-12-19T06:00:00",
+        "ende": "2026-12-19T08:00:00",
+    })
+    assert matches_zeitraum(future, stunden=24)
+    assert not matches_zeitraum(future, stunden=1)
+    expired = dict(STOERUNG, zeitraum={
+        "beginn": "2026-12-18T10:00:00",
+        "ende": "2026-12-18T20:00:00",
+    })
+    assert not matches_zeitraum(expired, stunden=24)
+    active = dict(STOERUNG, zeitraum={
+        "beginn": "2026-12-18T20:00:00",
+        "ende": "2026-12-19T00:30:00",
+    })
+    assert matches_zeitraum(active, stunden=1)

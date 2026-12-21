@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import re
+from datetime import datetime, timedelta
 from typing import Any
 
 ALL_REGION_NAMES = ["mitte", "nord", "ost", "sued", "suedost", "suedwest", "west"]
@@ -58,6 +60,55 @@ def normalize_text(value: Any) -> str:
     if value is None:
         return ""
     return str(value).casefold().translate(_UMlAUTE)
+
+
+def _parse_timestamp(value: Any) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    text = value.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is not None:
+        parsed = parsed.astimezone().replace(tzinfo=None)
+    return parsed
+
+
+def reference_now() -> datetime:
+    raw = os.environ.get("STRECKEN_INFO_HEUTE")
+    if raw:
+        try:
+            return datetime.strptime(raw.strip(), "%Y-%m-%d")
+        except ValueError:
+            pass
+    return datetime.now()
+
+
+def matches_zeitraum(
+    entry: dict[str, Any],
+    stunden: int = 24,
+    now: datetime | None = None,
+    *,
+    start_window: bool = True,
+) -> bool:
+    if now is None:
+        now = reference_now()
+    zeitraum = entry.get("zeitraum")
+    if not isinstance(zeitraum, dict):
+        return True
+    ende = _parse_timestamp(zeitraum.get("ende"))
+    if ende is not None and ende < now:
+        return False
+    if ende is None and entry.get("abgelaufen") is True:
+        return False
+    beginn = _parse_timestamp(zeitraum.get("beginn"))
+    if start_window and beginn is not None:
+        if beginn > now + timedelta(hours=int(stunden)):
+            return False
+    return True
 
 
 def build_filter(

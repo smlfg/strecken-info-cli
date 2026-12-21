@@ -222,3 +222,61 @@ def test_suche_suchbegriff_vor_limit_ueber_seite(tmp_path):
     for entry in data["baustellen"]["treffer"]:
         assert "hagen" in json.dumps(entry, ensure_ascii=False).lower(), entry
     assert 2 in seen_pages.get("/api/baustellen", []), seen_pages
+
+
+def test_stoerungen_zeitfenster_vor_limit_ueber_seite(tmp_path):
+    expired = {
+        "key": "BZI_EXPIRED",
+        "gleisEinschraenkung": "LEICHT",
+        "regionalbereiche": ["WEST"],
+        "abgelaufen": True,
+        "zeitraum": {
+            "beginn": "2026-12-18T10:00:00",
+            "ende": "2026-12-18T20:00:00",
+        },
+    }
+    future = {
+        "key": "BZI_FUTURE",
+        "gleisEinschraenkung": "LEICHT",
+        "regionalbereiche": ["WEST"],
+        "abgelaufen": False,
+        "zeitraum": {
+            "beginn": "2026-12-19T05:00:00",
+            "ende": "2026-12-19T09:00:00",
+        },
+    }
+    valid1 = {
+        "key": "BZI_VALID1",
+        "gleisEinschraenkung": "LEICHT",
+        "regionalbereiche": ["WEST"],
+        "abgelaufen": False,
+        "zeitraum": {
+            "beginn": "2026-12-18T20:00:00",
+            "ende": "2026-12-19T00:30:00",
+        },
+    }
+    valid2 = {
+        "key": "BZI_VALID2",
+        "gleisEinschraenkung": "LEICHT",
+        "regionalbereiche": ["WEST"],
+        "abgelaufen": False,
+        "zeitraum": {
+            "beginn": "2026-12-18T21:00:00",
+            "ende": "2026-12-19T00:50:00",
+        },
+    }
+    pages = _splits([expired, future, valid1, valid2], [3, 1])
+    seen_pages: dict[str, list[int]] = {}
+    handler = _paginated_server({"/api/stoerungen": pages}, seen_pages)
+    home = hermetic_home(tmp_path)
+    with StubService(handler) as service:
+        proc = run_tool(
+            ["stoerungen", "--stunden", "1", "--limit", "2", "--json"],
+            service.base_url,
+            home,
+        )
+    assert proc.returncode == 0, proc.stderr
+    data = parse_single_json(proc.stdout)
+    assert data["anzahl"] == 2
+    assert [entry["id"] for entry in data["treffer"]] == ["BZI_VALID1", "BZI_VALID2"]
+    assert 2 in seen_pages.get("/api/stoerungen", []), seen_pages
