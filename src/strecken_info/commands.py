@@ -524,10 +524,18 @@ def _watch_state_key(art: str, item: dict[str, Any]) -> str:
     return f"{art}:{ident}"
 
 
+_WATCH_VOLATILE_FIELDS = ("referenzZeitpunktFuerAblauf",)
+
+
 def _watch_signature(item: dict[str, Any]) -> str:
     import hashlib
 
-    payload = json.dumps(item, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    stable = {
+        key: value
+        for key, value in item.items()
+        if key not in _WATCH_VOLATILE_FIELDS
+    }
+    payload = json.dumps(stable, sort_keys=True, ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
 
 

@@ -97,3 +97,44 @@ def test_watch_check_meldet_neu_dann_geaendert(tmp_path, monkeypatch, capsys):
         assert third["anzahl"] == 1
         assert third["neu"] == []
         assert [item["id"] for item in third["geaendert"]] == ["BZI_1"]
+
+
+def test_watch_check_ignoriert_volatile_referenzzeit(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    watch = {"id": 1, "suche": None, "region": None, "strecke": None, "typ": "stoerungen"}
+    save_watch_store({"watches": [watch], "staende": {}})
+    state = {"referenz": "2026-12-19T00:00:00.000000001"}
+
+    def handler(request):
+        if request.method == "GET" and request.path == "/api/websocket":
+            return fixtures_handler(request)
+        if request.method == "POST" and request.path == "/api/stoerungen":
+            return json_response(
+                [
+                    {
+                        "key": "BZI_15178",
+                        "text": "unverändert",
+                        "gleisEinschraenkung": "SCHWER",
+                        "regionalbereiche": ["WEST"],
+                        "abgelaufen": False,
+                        "referenzZeitpunktFuerAblauf": state["referenz"],
+                    }
+                ]
+            )
+        if request.method == "POST" and request.path == "/api/baustellen":
+            return json_response([])
+        return Response(404, "text/html;charset=UTF-8", b"<html>404</html>")
+
+    args = SimpleNamespace(json=True)
+    with StubService(handler) as service:
+        monkeypatch.setenv("STRECKEN_INFO_BASE_URL", service.base_url)
+        assert commands.cmd_watch_check(args) == 0
+        first = json.loads(capsys.readouterr().out)
+        assert first["anzahl"] == 1
+        assert [item["id"] for item in first["neu"]] == ["BZI_15178"]
+
+        state["referenz"] = "2026-12-19T00:00:00.999999999"
+        assert commands.cmd_watch_check(args) == 0
+        second = json.loads(capsys.readouterr().out)
+        assert second["anzahl"] == 0
+        assert second["neu"] == [] and second["geaendert"] == []
