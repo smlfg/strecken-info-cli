@@ -12,7 +12,13 @@ ACCEPTANCE = REPO_ROOT / "tests" / "acceptance"
 if str(ACCEPTANCE) not in sys.path:
     sys.path.insert(0, str(ACCEPTANCE))
 
-from support import combined_output, run_tool, run_tty  # noqa: E402
+from support import (  # noqa: E402
+    StubService,
+    combined_output,
+    fixtures_handler,
+    run_tool,
+    run_tty,
+)
 
 from strecken_info import cli, commands  # noqa: E402
 
@@ -57,9 +63,10 @@ def test_usage_fehler_mit_json_genau_ein_objekt(tmp_path, args):
     output = combined_output(proc)
     assert proc.returncode == 2, f"{args}: Exit {proc.returncode}\n{output}"
     assert "Traceback (most recent call last)" not in output
-    data = json.loads(proc.stderr.strip())
+    data = json.loads(proc.stdout.strip())
     assert set(data) == {"fehler", "naechster_schritt"}
     assert data["fehler"] and data["naechster_schritt"]
+    assert proc.stderr.strip() == ""
     assert '"anzahl"' not in output
 
 
@@ -80,8 +87,23 @@ def test_netzfehler_exit3_ohne_traceback(tmp_path):
     output = combined_output(proc)
     assert proc.returncode == 3, output
     assert "Traceback (most recent call last)" not in output
-    data = json.loads(proc.stderr.strip())
+    data = json.loads(proc.stdout.strip())
     assert data["fehler"] and data["naechster_schritt"]
+    assert proc.stderr.strip() == ""
+
+
+def test_detail_nicht_gefunden_mit_json_auf_stdout(tmp_path):
+    with StubService(fixtures_handler) as service:
+        proc = run_tool(
+            ["detail", "BZI_99999999", "--json"], service.base_url, tmp_path / "home"
+        )
+    assert proc.returncode == 1
+    assert "Traceback (most recent call last)" not in combined_output(proc)
+    data = json.loads(proc.stdout.strip())
+    assert set(data) == {"fehler", "naechster_schritt"}
+    assert "nicht gefunden" in data["fehler"].casefold()
+    assert data["naechster_schritt"]
+    assert proc.stderr.strip() == ""
 
 
 def test_strg_c_und_eof_ohne_traceback(monkeypatch, capsys):

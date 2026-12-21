@@ -303,9 +303,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _render_error(error: ToolError, json_requested: bool) -> int:
-    if json_requested or not sys.stdout.isatty():
+    if json_requested:
         payload = {"fehler": error.message, "naechster_schritt": error.next_step}
-        print(json.dumps(payload, ensure_ascii=False), file=sys.stderr)
+        print(json.dumps(payload, ensure_ascii=False))
     else:
         print(
             f"Fehler: {error.message}\nNächster Schritt: {error.next_step}",
