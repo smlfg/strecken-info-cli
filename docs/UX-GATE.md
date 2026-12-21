@@ -1,6 +1,6 @@
 # UX-Gate-Bericht
 
-- Datum: 2026-12-20
+- Datum: 2026-12-21
 - Tool: `strecken-info`
 - Repo: `smlfg/strecken-info-cli`
 
@@ -11,7 +11,7 @@
 | UX-Check | `python3 tests/harness/ux_check.py . --report scratch/ux_check.md` | 0 | PASS |
 | UX-Session | `python3 tests/harness/ux_session.py . --report scratch/ux_session.md` | 0 | PASS |
 
-`pytest -q`: 132 passed.
+`pytest -q`: 136 passed.
 
 ## UX-Check
 
@@ -45,4 +45,4 @@
 | Aktuelle Störungen in Südwest | 1 | PASS | OK |
 | Baustellen nach Ort suchen | 1 | PASS | OK |
 | Kombinierte Suche nach Streckennummer | 1 | PASS | OK |
-| Detailansicht einer Störung | 1 | PASS | OK |
+| Detailansicht einer Baustelle | 1 | PASS | OK |
