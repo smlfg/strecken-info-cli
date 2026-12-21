@@ -79,18 +79,19 @@ $ strecken-info suche 2800
 ! exit 0
 ```
 
-### Detailansicht einer Störung
+### Detailansicht einer Baustelle
 
 `detail` zeigt Volltext, Zeiten, Abschnitte, Verkehrsarten und Wirkungen.
 
 ```ux-session
-$ strecken-info detail BZI_36074
-< BZI_36074
-< Personenunfall zwischen Freudenstadt Hbf und Schopfloch.
-< Strecke: 4880
-< SCHWER
+$ strecken-info detail 72720.1
+< 72720.1
+< Arbeiten: Arbeiten an LST-Anlagen
+< Strecke: 4711
+< LEICHT
 ! exit 0
 ```
+
 
 ## Lesende Routen
 

@@ -12,8 +12,11 @@ strecken-info status
 strecken-info stoerungen --region suedwest --limit 5
 strecken-info baustellen Stuttgart --limit 5
 strecken-info suche 2800
-strecken-info detail BZI_36074
+strecken-info detail 72720.1
 ```
+
+Die IDs für `detail` liefert `strecken-info stoerungen` oder
+`strecken-info baustellen`; `72720.1` ist ein Beispiel aus der Baustellenliste.
 
 ## Befehle und Beispiele
 

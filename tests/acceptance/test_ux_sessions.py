@@ -108,20 +108,20 @@ def test_ux_session_suche_strecke_2800(tmp_path):
         assert "/api/baustellen" in paths, paths
 
 
-def test_ux_session_detail_stoerung(tmp_path):
+def test_ux_session_detail_baustelle(tmp_path):
     spec = _spec()
     with FakeServer(spec, REPO_ROOT) as server:
         code, text = run_tty(
-            ["detail", "BZI_36074"], server.base_url, tmp_path / "home"
+            ["detail", "72720.1"], server.base_url, tmp_path / "home"
         )
         _assert_clean(
             code,
             text,
             [
-                "BZI_36074",
-                "Personenunfall zwischen Freudenstadt Hbf und Schopfloch.",
-                "Strecke: 4880",
-                "SCHWER",
+                "72720.1",
+                "Arbeiten: Arbeiten an LST-Anlagen",
+                "Strecke: 4711",
+                "LEICHT",
             ],
         )
-        assert any(request.path == "/api/stoerungen" for request in server.requests)
+        assert any(request.path == "/api/baustellen" for request in server.requests)
