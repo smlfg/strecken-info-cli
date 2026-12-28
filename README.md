@@ -72,6 +72,20 @@ ebenfalls JSON ausgegeben.
 - `3`: Netz/Quelle nicht erreichbar
 - `4`: Login nötig (reserviert, derzeit ungenutzt)
 
+## Verify-Gate
+
+Offline-Prüfung (Unit, Acceptance, Harness inkl. Selftest, PII-Guard):
+
+```bash
+python3 scripts/verify_gate.py
+```
+
+Exit 0 nur bei `overall_verdict=PASS`. Pre-Push-Hook aktivieren:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Hinweis
 
 Inoffizielles, read-only Werkzeug ohne Zusage von DB/InfraGO; die Daten stammen
