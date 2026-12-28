@@ -5,3 +5,4 @@ __pycache__/
 build/
 dist/
 .venv/
+verify-gate-report.json
